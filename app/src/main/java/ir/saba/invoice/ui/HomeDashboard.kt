@@ -184,7 +184,7 @@ private fun SuraOwnPromotion(onNewInvoice: () -> Unit) {
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
-                        "صورتحساب الکترونیک",
+                        "مدیریت صورتحساب، ساده‌تر از همیشه",
                         color = Color.White,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
@@ -216,7 +216,7 @@ private fun SuraOwnPromotion(onNewInvoice: () -> Unit) {
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
                         modifier = Modifier.heightIn(min = 38.dp)
                     ) {
-                        Text("همین حالا استفاده کنید", fontWeight = FontWeight.Bold,
+                        Text("ثبت صورتحساب جدید", fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.labelMedium, maxLines = 1)
                     }
                 }
