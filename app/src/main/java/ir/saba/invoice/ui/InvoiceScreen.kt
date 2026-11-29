@@ -96,6 +96,16 @@ internal fun correctionCandidates(invoices: List<Invoice>, receipts: Map<Long, O
     }.sortedByDescending { it.id }
 
 internal fun rial(amount: Long): String = NumberFormat.getIntegerInstance(Locale.forLanguageTag("fa-IR")).format(amount) + " ریال"
+internal fun syncInvoicePaymentDate(localDetailsJson: String, issueDate: String): String =
+    InvoiceLocalDetails.fromJson(localDetailsJson, preserveInput = true)
+        .copy(paymentDate = issueDate).toJson(preserveInput = true)
+
+internal fun defaultInvoicePaymentDate(localDetailsJson: String, issueDate: String): String {
+    val local = InvoiceLocalDetails.fromJson(localDetailsJson, preserveInput = true)
+    return if (local.paymentDate.isBlank()) syncInvoicePaymentDate(localDetailsJson, issueDate)
+    else localDetailsJson
+}
+
 internal fun invoiceStatus(status: String) = when (status) {
     "DRAFT" -> "پیش‌نویس"
     "FINALIZED" -> "نهایی‌شده محلی"
@@ -273,6 +283,10 @@ private fun InvoiceScreenContent(
     var subject by rememberSaveable(companyId) { mutableStateOf(InvoiceSubject.ORIGINAL) }
     var referenceTaxId by rememberSaveable(companyId) { mutableStateOf("") }
     var localDetailsJson by rememberSaveable(companyId) { mutableStateOf("") }
+    fun updateInvoiceIssueDate(value: String) {
+        date = value
+        localDetailsJson = syncInvoicePaymentDate(localDetailsJson, value)
+    }
     var previewDialog by rememberSaveable { mutableStateOf(false) }
     var correctionPicker by rememberSaveable { mutableStateOf(false) }
     var acceptedOriginals by remember(companyId) { mutableStateOf(emptyList<Pair<String, Long>>()) }
@@ -357,7 +371,7 @@ private fun InvoiceScreenContent(
         customerId=saved.customerId;number=saved.number;date=saved.date;lines=saved.lines
         settlementMode=saved.settlementMode
         subject=saved.subject;referenceTaxId=saved.referenceTaxId.orEmpty()
-        localDetailsJson=saved.localDetailsJson
+        localDetailsJson=defaultInvoicePaymentDate(saved.localDetailsJson,saved.date)
         cashPortionInput=saved.cashPaidRial?.toString().orEmpty()
         error="";mode="edit"
     }
@@ -379,6 +393,7 @@ private fun InvoiceScreenContent(
         }
         invoiceId=null;number=suggestedNumber
         date=JalaliCalendar.fromGregorian(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Tehran")))
+        localDetailsJson = InvoiceLocalDetails(paymentDate = date).toJson()
         inactiveBuyers=db.customerProfileDao().forCompany(companyId).filter{!it.active}.map{it.customerId}.toSet()
         customerId=customers.firstOrNull{it.id !in inactiveBuyers}?.id
         settlementMode=InvoiceSettlement.CASH;cashPortionInput=""
@@ -457,8 +472,9 @@ private fun InvoiceScreenContent(
         customerId = inv.customerId; settlementMode = inv.settlementMode
         cashPortionInput = inv.cashPaidRial?.toString().orEmpty()
         subject = inv.subject; referenceTaxId = inv.referenceTaxId.orEmpty()
-        localDetailsJson = if (keepId) inv.localDetailsJson else
+        val editorMetadata = if (keepId) inv.localDetailsJson else
             InvoiceLocalDetails.fromJson(inv.localDetailsJson).copy(sendLaterDate = "", sendLaterTime = "").toJson(preserveInput = true)
+        localDetailsJson = defaultInvoicePaymentDate(editorMetadata, inv.issueDate)
         lines = loaded.lines.map { it.copy(id = 0, invoiceId = 0) }
         error = ""; mode = "edit"
     }
@@ -1124,7 +1140,7 @@ private fun InvoiceScreenContent(
                         BoxWithConstraints(Modifier.fillMaxWidth()) {
                             if (maxWidth >= 440.dp) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedTextField(date, { date = it }, enabled = !busy && !editorLocked && !identityLocked,
+                                    OutlinedTextField(date, { updateInvoiceIssueDate(it) }, enabled = !busy && !editorLocked && !identityLocked,
                                         label = { Text("تاریخ شمسی، نمونه: ۱۴۰۵/۰۷/۰۲") },
                                         singleLine = true, modifier = Modifier.weight(1f),
                                         textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr))
@@ -1135,7 +1151,7 @@ private fun InvoiceScreenContent(
                                 }
                             } else {
                                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedTextField(date, { date = it }, enabled = !busy && !editorLocked && !identityLocked,
+                                OutlinedTextField(date, { updateInvoiceIssueDate(it) }, enabled = !busy && !editorLocked && !identityLocked,
                                     label = { Text("تاریخ شمسی، نمونه: ۱۴۰۵/۰۷/۰۲") }, singleLine = true,
                                     modifier = Modifier.fillMaxWidth(),
                                     textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr))
