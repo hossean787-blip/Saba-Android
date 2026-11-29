@@ -184,13 +184,17 @@ class OfficialSubmissionServiceTest {
             }
         }
         val result=service.submitAndInquire(prepared.requestId)
-        assertEquals("ACCEPTED",result.state)
-        assertTrue(OfficialReferenceEvidence.eligible(result))
+        assertEquals("SUBMITTED",result.state)
+        assertFalse(OfficialReferenceEvidence.eligible(result))
         assertNull(result.signedReceipt)
         assertEquals(1,sends)
-        assertEquals(1,queries)
+        assertEquals(0,queries)
         assertEquals("legacy-one-click",db.invoiceDao().byId(invoice)?.trackingCode)
         assertEquals(result,db.officialSubmissionDao().byId(prepared.requestId))
+        val checked=service.inquireLegacy(prepared.requestId)
+        assertEquals("ACCEPTED",checked.state)
+        assertTrue(OfficialReferenceEvidence.eligible(checked))
+        assertEquals(1,queries)
     }
 
     @Test fun legacyPreflightFailurePersistsSafeStageAndNeverPostsInvoice()=runBlocking {
