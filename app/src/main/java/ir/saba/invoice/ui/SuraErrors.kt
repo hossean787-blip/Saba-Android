@@ -113,7 +113,6 @@ internal object SuraErrors {
             .replace(Regex("\\b(?:E[0-9]{2,8}|HTTP[-_ ]?[0-9]{3}|NET-[A-Z-]+|TAX-[A-Z0-9_-]+|REF-[A-Z0-9_-]+)\\b",RegexOption.IGNORE_CASE)," ")
             .replace(Regex("\\b(?:GET_TOKEN|GET_SERVER_INFORMATION|INVOICE\\.V01(?:\\.FAST)?|INQUIRY_BY_UID)\\b",RegexOption.IGNORE_CASE)," ")
             .replace(Regex("\\s+")," ").trim()
-        cleaned=cleaned.replace(Regex("^[A-Za-z0-9_.-]{1,48}\\s*[—:-]\\s*"),"").trim()
         val upper=cleaned.uppercase(java.util.Locale.ROOT)
         fun hasField(vararg names:String):Boolean = names.any { name ->
             Regex("(?<![A-Z0-9_])"+Regex.escape(name)+"(?![A-Z0-9_])",RegexOption.IGNORE_CASE).containsMatchIn(upper)
