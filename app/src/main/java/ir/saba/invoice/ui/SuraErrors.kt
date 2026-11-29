@@ -109,7 +109,6 @@ internal object SuraErrors {
         val value=raw.trim().take(1800)
         if(value.isBlank()) return "علت خطا مشخص نشد؛ اطلاعات فاکتور را بررسی کنید."
         val withoutTrace=value.replace(Regex("\\s*\\[[A-Za-z0-9_-]{2,40}\\]"),"").trim()\n        val upper=withoutTrace.uppercase(java.util.Locale.ROOT)\n        val cleaned=withoutTrace.replace(Regex("^[A-Za-z0-9_-]{1,40}\\s*[—:-]\\s*"),"").trim()
-        val upper=cleaned.uppercase(java.util.Locale.ROOT)
         val fieldMessages=listOf(
             listOf("SSTID","شناسه کالا","شناسه خدمت") to "شناسه کالا یا خدمت معتبر نیست؛ شناسه ثبت‌شده برای همان کالا را بررسی کنید.",
             listOf("BID","TINB","BUYER","خریدار","شناسه ملی خریدار") to "مشخصات هویتی خریدار معتبر نیست؛ شناسه ملی یا اقتصادی خریدار را بررسی کنید.",
