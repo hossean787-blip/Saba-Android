@@ -299,6 +299,11 @@ class OfficialSubmissionService(
             else -> error("روش ارسال معتبر نیست.")
         }
         onUpdate(sent)
+        // The self-TSP enqueue endpoint is asynchronous. Return its acknowledgement
+        // immediately; a synchronous inquiry would add two more network round trips
+        // and can keep the send screen open well beyond the requested short response.
+        // The durable UID/reference remain available for an explicit read-only inquiry.
+        if (initial.protocol == "LEGACY") return sent
         val awaiting = setOf("SENDING", "UNKNOWN", "SUBMITTED")
         if (sent.state !in awaiting) return sent
 
