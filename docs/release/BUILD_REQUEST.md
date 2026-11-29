@@ -10,3 +10,6 @@ Rebuild requested after mobile-profile integration and regression test additions
 Rebuild after latest QA correction on main.
 
 Final rebuild trigger: includes all mobile profile lookup and directory QA changes on main.
+
+
+Rebuild requested on 2026-11-29: build the current main revision including Persian user-facing invoice submission error explanations. Preserve the existing release version, applicationId, signing identity, all regression/lint gates, APK integrity and signer verification. Upload the verified signed APK artifact; no store publication, live payments, credit grants, or tax submissions.
