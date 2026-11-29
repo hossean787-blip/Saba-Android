@@ -103,6 +103,23 @@ class OfficialSubmissionScreenTest {
         runBlocking {assertEquals("PREPARED",db.officialSubmissionDao().forInvoice(invoice)!!.state)}
         } finally { prefs.edit().remove("pending_company_$company").commit() }
     }
+    @Test fun rejectedInvoiceShowsEditActionAndReturnsItsInvoiceId()=runBlocking {
+        val service=OfficialSubmissionService(db,account,
+            TaxpayerCredentialRepository(ApplicationProvider.getApplicationContext(),db,account),
+            sessionCheck={AccountSession.requireOwner(testSessionToken,account)})
+        val row=service.prepare(company,invoice,"2025-03-21T12:00:00+03:30","1627")
+        db.officialSubmissionDao().claim(row.requestId)
+        db.officialSubmissionDao().resolve(row.requestId,"REJECTED",null,"شناسه کالا نامعتبر است")
+        var editId=0L
+        compose.setContent { MaterialTheme {
+            OfficialSubmissionScreen(db,account,company,{},accessToken=testSessionToken,
+                onEditInvoice={ editId=it })
+        }}
+        waitForReady()
+        scrollTo("ویرایش و اصلاح همین فاکتور")
+        compose.onNodeWithText("ویرایش و اصلاح همین فاکتور").performClick()
+        assertEquals(invoice,editId)
+    }
     @Test fun unknownRequestShowsInquiryAndNoSubmitButton()=runBlocking {
         val service=OfficialSubmissionService(db,account,
             TaxpayerCredentialRepository(ApplicationProvider.getApplicationContext(),db,account),
