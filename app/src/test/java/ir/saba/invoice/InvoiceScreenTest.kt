@@ -13,6 +13,8 @@ import ir.saba.invoice.ui.EventsScreen
 import ir.saba.invoice.ui.InvoiceCreditGateway
 import ir.saba.invoice.ui.invoiceTaxStatus
 import ir.saba.invoice.ui.invoiceReceiptLabel
+import ir.saba.invoice.ui.defaultInvoicePaymentDate
+import ir.saba.invoice.ui.syncInvoicePaymentDate
 import ir.saba.invoice.data.identifiers.SuraIdentifier
 import ir.saba.invoice.data.identifiers.SuraSavedIdentifierStore
 import ir.saba.invoice.security.AccountScope
@@ -53,6 +55,23 @@ class InvoiceScreenTest {
     private var customer = 0L
     private var invoices by mutableStateOf(emptyList<Invoice>())
     private val surfacedNotices = mutableListOf<String>()
+
+    @Test fun paymentDateDefaultsToInvoiceDateAndCanBeOverridden() {
+        val issueDate = "۱۴۰۵/۰۸/۰۹"
+        val initial = InvoiceLocalDetails().toJson()
+        val defaulted = defaultInvoicePaymentDate(initial, issueDate)
+        assertEquals(issueDate, InvoiceLocalDetails.fromJson(defaulted).paymentDate)
+
+        val manualDate = "۱۴۰۵/۰۸/۱۲"
+        val manuallyEdited = InvoiceLocalDetails.fromJson(defaulted)
+            .copy(paymentDate = manualDate).toJson(preserveInput = true)
+        assertEquals(manualDate, InvoiceLocalDetails.fromJson(
+            defaultInvoicePaymentDate(manuallyEdited, issueDate)).paymentDate)
+
+        val changedIssueDate = "۱۴۰۵/۰۸/۱۵"
+        val synchronized = syncInvoicePaymentDate(manuallyEdited, changedIssueDate)
+        assertEquals(changedIssueDate, InvoiceLocalDetails.fromJson(synchronized).paymentDate)
+    }
 
     @Before fun setup() = runBlocking {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), SabaDatabase::class.java).build()
