@@ -20,6 +20,19 @@ class SuraErrorsTest {
     assertTrue(message.contains("شناسه کالا یا خدمت"))
     assertFalse(message.contains("E1042"))
     assertFalse(SuraErrors.display("خطای ناشناخته [HTTP-500]").contains("HTTP-500"))
+    assertFalse(SuraErrors.display("E123").contains("E123"))
+ }
+ @Test fun shortTokensDoNotMatchInsideUnrelatedWords(){
+    assertFalse(SuraErrors.display("timestamp format rejected").contains("تعداد یا مقدار"))
+    assertFalse(SuraErrors.display("AMOUNT total mismatch").contains("تعداد یا مقدار"))
+    assertTrue(SuraErrors.display("field AM is invalid").contains("تعداد یا مقدار"))
+    assertTrue(SuraErrors.display("MU — invalid unit").contains("واحد سنجش"))
+ }
+ @Test fun legacyTechnicalStagesBecomePersian(){
+    val text=SuraErrors.display("ارسال انجام نشد؛ مرحله GET_TOKEN ناموفق بود. [NET-TIMEOUT]")
+    assertTrue(text.contains("اتصال امن"))
+    assertFalse(text.contains("GET_TOKEN"))
+    assertFalse(text.contains("NET-TIMEOUT"))
  }
  @Test fun cancellationPropagates(){
     try{SuraErrors.describe(kotlinx.coroutines.CancellationException(),"fallback");fail("cancel swallowed")}catch(_:kotlinx.coroutines.CancellationException){}
