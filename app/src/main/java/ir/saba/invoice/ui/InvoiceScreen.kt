@@ -544,7 +544,7 @@ private fun InvoiceScreenContent(
             lines=copied
             settlementMode=source.invoice.settlementMode
             cashPortionInput=if(settlementMode==InvoiceSettlement.MIXED) source.invoice.cashPaidRial?.toString().orEmpty() else ""
-            localDetailsJson=metadata
+            localDetailsJson=defaultInvoicePaymentDate(metadata,date)
             // beginInvoice already assigns a new operation key, date, suggested original serial and no reference.
             onNotice("کپی به‌صورت فاکتور اصلی جدید آماده است؛ مشتری و اطلاعات را بررسی کنید. اعتبار فقط هنگام ذخیره مصرف می‌شود.")
         }
@@ -593,9 +593,10 @@ private fun InvoiceScreenContent(
             customerId=original.invoice.customerId;lines=copied
             settlementMode=original.invoice.settlementMode
             cashPortionInput=if(settlementMode==InvoiceSettlement.MIXED) original.invoice.cashPaidRial?.toString().orEmpty() else ""
-            localDetailsJson=InvoiceLocalDetails.fromJson(original.invoice.localDetailsJson)
+            val correctionMetadata=InvoiceLocalDetails.fromJson(original.invoice.localDetailsJson)
                 .copy(documents=emptyList(),sendLaterDate="",sendLaterTime="",paymentTrackingNumber="",paymentDate="")
                 .toJson(preserveInput=true)
+            localDetailsJson=defaultInvoicePaymentDate(correctionMetadata,date)
             onNotice(if(targetSubject==InvoiceSubject.CANCELLATION) "پیش‌نویس ابطالی آماده شد؛ هنوز هیچ سندی ارسال نشده است." else "اصلاحیه آماده ویرایش است؛ اصل فاکتور بدون تغییر باقی ماند. اعتبار فقط هنگام ذخیره سند جدید مصرف می‌شود.")
         }
     }
