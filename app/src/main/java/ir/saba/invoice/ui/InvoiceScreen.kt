@@ -393,11 +393,11 @@ private fun InvoiceScreenContent(
         }
         invoiceId=null;number=suggestedNumber
         date=JalaliCalendar.fromGregorian(java.time.LocalDate.now(java.time.ZoneId.of("Asia/Tehran")))
-        localDetailsJson = InvoiceLocalDetails(paymentDate = date).toJson()
         inactiveBuyers=db.customerProfileDao().forCompany(companyId).filter{!it.active}.map{it.customerId}.toSet()
         customerId=customers.firstOrNull{it.id !in inactiveBuyers}?.id
         settlementMode=InvoiceSettlement.CASH;cashPortionInput=""
-        subject=InvoiceSubject.ORIGINAL;referenceTaxId="";localDetailsJson=""
+        subject=InvoiceSubject.ORIGINAL;referenceTaxId=""
+        localDetailsJson = InvoiceLocalDetails(paymentDate = date).toJson()
         lines=emptyList();error="";mode="edit"
     }
     LaunchedEffect(companyId,account) {
