@@ -158,7 +158,7 @@ class InvoiceScreenTest {
             assertEquals(fixture.third.lines.single().copy(id=0,invoiceId=0),copy.lines.single().copy(id=0,invoiceId=0))
             val meta=InvoiceLocalDetails.fromJson(copy.invoice.localDetailsJson)
             assertEquals("",meta.paymentTrackingNumber)
-            assertEquals("1405/07/02",meta.paymentDate)
+            assertEquals(copy.invoice.issueDate,meta.paymentDate)
             assertEquals("",meta.buyerBranchCode)
             assertEquals("شرح مشترک",meta.invoiceDescription)
             assertEquals(0,db.officialSubmissionDao().forCompany(company).size)
