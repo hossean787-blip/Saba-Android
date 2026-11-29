@@ -74,7 +74,7 @@ private fun OfficialSubmissionContent(db: SabaDatabase, account: AccountScope, c
         item {
             Text("ارسال رسمی صورتحساب",style=MaterialTheme.typography.titleLarge)
             Text(name)
-            Text("پس از تأیید ارسال، نتیجه همان صورتحساب خودکار استعلام و در سوابق ثبت می‌شود؛ نیازی به استعلام دستی اولیه نیست.", style=MaterialTheme.typography.bodyMedium)
+            Text("پس از تأیید، درخواست به صف سامانه فرستاده می‌شود؛ پاسخ اولیه سریع نمایش داده می‌شود و نتیجه نهایی از گزینه «استعلام همان درخواست» دریافت می‌شود.", style=MaterialTheme.typography.bodyMedium)
             Text("اتصال مستقیم با شناسه یکتا و کلید خصوصی؛ نوع ۱، الگوی فروش ۱، اصلی، اصلاحی و ابطالی. پذیرش واقعی اسناد ارجاعی هنوز آزمون نشده است.")
             Text("ارسال آینده فقط زمان انتخابی محلی است؛ سامانه به‌صورت خودکار سند مالیاتی ارسال نمی‌کند و پس از موعد نیز تأیید دستی الزامی است.",
                 style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.secondary)
@@ -213,7 +213,7 @@ private fun OfficialSubmissionContent(db: SabaDatabase, account: AccountScope, c
                     Text("شماره مالیاتی: " + result.taxId)
                     result.referenceNumber?.let { Text("شماره پیگیری: " + it) }
                     result.lastError?.let { Text(SuraErrors.display(it)) }
-                    if (!terminal) Text("استعلام خودکار این مرحله پایان یافت؛ از سوابق همان درخواست را دوباره استعلام کنید. ارسال مجدد ممنوع است.")
+                    if (!terminal) Text("ارسال اولیه ثبت شده، اما نتیجه نهایی هنوز مشخص نیست؛ از سوابق فقط همان درخواست را استعلام کنید. ارسال مجدد ممنوع است.")
                 }
             },
             confirmButton = { TextButton(onClick = { sendOutcome = null }) { Text("مشاهده سوابق") } }
