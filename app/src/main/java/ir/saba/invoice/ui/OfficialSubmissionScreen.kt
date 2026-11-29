@@ -21,11 +21,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
-fun OfficialSubmissionScreen(db: SabaDatabase, account: AccountScope, companyId: Long, onNotice: (String) -> Unit, onChanged: suspend () -> Unit = {}, accessToken: String = "") {
-    key(account.ownerId,companyId) { OfficialSubmissionContent(db,account,companyId,onNotice,onChanged,accessToken) }
+fun OfficialSubmissionScreen(db: SabaDatabase, account: AccountScope, companyId: Long, onNotice: (String) -> Unit, onChanged: suspend () -> Unit = {}, accessToken: String = "", onEditInvoice: (Long) -> Unit = {}) {
+    key(account.ownerId,companyId) { OfficialSubmissionContent(db,account,companyId,onNotice,onChanged,accessToken,onEditInvoice) }
 }
 @Composable
-private fun OfficialSubmissionContent(db: SabaDatabase, account: AccountScope, companyId: Long, onNotice: (String) -> Unit, onChanged: suspend () -> Unit, accessToken: String) {
+private fun OfficialSubmissionContent(db: SabaDatabase, account: AccountScope, companyId: Long, onNotice: (String) -> Unit, onChanged: suspend () -> Unit, accessToken: String, onEditInvoice: (Long) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val service = remember(db,account,accessToken) { OfficialSubmissionService(db,account,TaxpayerCredentialRepository(context,db,account),sessionCheck={AccountSession.requireOwner(accessToken,account)},directOnly=true) }
@@ -130,6 +130,7 @@ private fun OfficialSubmissionContent(db: SabaDatabase, account: AccountScope, c
                 OutlinedTextField(value=issueTime,onValueChange={issueTime=it},enabled=!busy,label={Text("زمان واقعی صدور ISO")},modifier=Modifier.fillMaxWidth())
                 OutlinedTextField(value=unit,onValueChange={unit=ir.saba.invoice.domain.InvoiceInput.digits(it).trim()},enabled=!busy,label={Text("واحد سنجش مشترک فقط برای ردیف‌های قدیمی (اختیاری)")},supportingText={Text("برای ردیف‌های جدید با واحد جداگانه لازم نیست؛ نمونه کد 1627 = عدد")},modifier=Modifier.fillMaxWidth())
                 Button(enabled=!busy && legacyKeyReady && InvoiceSubject.supportsLegacy(invoice.subject),onClick={act { service.prepare(companyId,invoice.id,issueTime,unit,selectedProtocol);selected=null;onNotice("محتوا ثبت شد؛ هنوز ارسال نشده است.") }}) { Text("اعتبارسنجی و ثبت محتوای ثابت") }
+                if (error.isNotBlank()) OutlinedButton(enabled=!busy,onClick={ onEditInvoice(invoice.id) },modifier=Modifier.fillMaxWidth()) { Text("بازگشت به فاکتور و اصلاح اطلاعات") }
             }
         }
         items(historyRows,key={it.requestId}) { row ->
@@ -152,6 +153,10 @@ private fun OfficialSubmissionContent(db: SabaDatabase, account: AccountScope, c
                     row.referenceNumber?.let { Text("شماره پیگیری: $it") }
                     if (isLegacyEvidenceMessage(row)) Text(invoiceTaxStatus(row))
                     else row.lastError?.let { Text(it) }
+                    if (row.state == "REJECTED" || (row.state == "PREPARED" && !row.lastError.isNullOrBlank())) {
+                        Text("این صورتحساب به اصلاح نیاز دارد؛ اطلاعات فاکتور قبلی حفظ شده است.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)
+                        Button(enabled=!busy,onClick={ onEditInvoice(row.invoiceId) },modifier=Modifier.fillMaxWidth()) { Text("ویرایش و اصلاح همین فاکتور") }
+                    }
                     if(row.state=="PREPARED") {
                         val related = invoiceRows.firstOrNull { it.id == row.invoiceId }
                         // Invalid or unavailable metadata must not make the send action appear safe.
