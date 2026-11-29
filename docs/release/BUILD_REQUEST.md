@@ -13,3 +13,6 @@ Final rebuild trigger: includes all mobile profile lookup and directory QA chang
 
 
 Rebuild requested on 2026-11-29: build the current main revision including Persian user-facing invoice submission error explanations. Preserve the existing release version, applicationId, signing identity, all regression/lint gates, APK integrity and signer verification. Upload the verified signed APK artifact; no store publication, live payments, credit grants, or tax submissions.
+
+
+Rebuild requested on 2026-11-29 after successful CI: include the Persian invoice error mapping, safe retry/inquiry behavior, editable rejected invoice flow, and automatic editable payment-date synchronization from issue date. Preserve version 0.148.0, package ir.saba.invoice, signing identity, and all release verification gates. Build and upload only the verified signed APK artifact; do not publish to any store or perform live tax submissions/payments.
