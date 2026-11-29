@@ -114,6 +114,9 @@ internal object SuraErrors {
             .replace(Regex("\\b(?:GET_TOKEN|GET_SERVER_INFORMATION|INVOICE\\.V01(?:\\.FAST)?|INQUIRY_BY_UID)\\b",RegexOption.IGNORE_CASE)," ")
             .replace(Regex("\\s+")," ").trim()
         val upper=cleaned.uppercase(java.util.Locale.ROOT)
+        val rawUpper=value.uppercase(java.util.Locale.ROOT)
+        if ("GET_TOKEN" in rawUpper) return "اتصال امن با سامانه برقرار نشد؛ اطلاعات اتصال مؤدی و اینترنت را بررسی کنید."
+        if ("GET_SERVER_INFORMATION" in rawUpper) return "کلید رمزگذاری سامانه دریافت نشد؛ اتصال اینترنت و دسترسی مؤدی را بررسی کنید."
         fun hasField(vararg names:String):Boolean = names.any { name ->
             Regex("(?<![A-Z0-9_])"+Regex.escape(name)+"(?![A-Z0-9_])",RegexOption.IGNORE_CASE).containsMatchIn(upper)
         }
