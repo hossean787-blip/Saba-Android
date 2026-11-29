@@ -75,7 +75,7 @@ internal object SuraErrors {
             in 500..599 -> "اختلال موقت سرور؛ نتیجه درخواست را دوباره بررسی کنید."
             else -> "پاسخ سرویس قابل تأیید نیست؛ با پشتیبانی تماس بگیرید."
         }
-        return "$text [${safe ?: "HTTP-$status"}]"
+        return text
     }
     fun readCode(c:HttpURLConnection):String?=runCatching {
         val raw=c.errorStream?.use{ input ->
@@ -89,19 +89,50 @@ internal object SuraErrors {
         if(e is kotlinx.coroutines.CancellationException)throw e
         if(e is SuraServiceException || e is CreditHttpException || e is ir.saba.invoice.auth.AuthGatewayException)return e.message
         return when(e){
-            is java.net.UnknownHostException -> "نام سرور قابل دسترسی نیست؛ اینترنت و DNS را بررسی کنید. [NET-DNS]"
-            is java.net.SocketTimeoutException -> "زمان پاسخ پایان یافت؛ اگر عملیات مالی است همان درخواست را پیگیری کنید. [NET-TIMEOUT]"
-            is javax.net.ssl.SSLException -> "اتصال امن تأیید نشد؛ تاریخ دستگاه و شبکه را بررسی کنید. [NET-TLS]"
-            is java.net.ConnectException -> "اتصال به سرور برقرار نشد؛ اینترنت را بررسی کنید. [NET-CONNECT]"
-            is java.io.FileNotFoundException -> "فایل پیدا نشد یا مجوز خواندن ندارد. [FILE-NOT-FOUND]"
-            is SecurityException -> "مجوز دسترسی کافی نیست. [ACCESS-DENIED]"
-            is android.database.sqlite.SQLiteFullException -> "فضای ذخیره کافی نیست؛ فضای دستگاه را آزاد کنید. [DB-FULL]"
-            is android.database.sqlite.SQLiteConstraintException -> "اطلاعات با محدودیت ثبت سازگار نیست. [DB-CONSTRAINT]"
-            is android.database.sqlite.SQLiteDatabaseCorruptException -> "بانک اطلاعاتی آسیب دیده است؛ داده را حذف نکنید و با پشتیبانی تماس بگیرید. [DB-CORRUPT]"
-            is android.database.sqlite.SQLiteException -> "خواندن یا ذخیره اطلاعات محلی ناموفق بود. [DB-IO]"
-            is org.json.JSONException -> "ساختار پاسخ یا فایل معتبر نیست. [DATA-FORMAT]"
-            is java.io.IOException -> "خواندن اطلاعات یا ارتباط ناموفق بود؛ شبکه و فایل را بررسی کنید. [IO-ERROR]"
+            is java.net.UnknownHostException -> "نام سرور پیدا نشد؛ اتصال اینترنت را بررسی کنید."
+            is java.net.SocketTimeoutException -> "پاسخ سرور در زمان مقرر نرسید؛ وضعیت همان درخواست را بررسی کنید و دوباره ارسال نکنید."
+            is javax.net.ssl.SSLException -> "اتصال امن برقرار نشد؛ تاریخ و ساعت دستگاه و شبکه را بررسی کنید."
+            is java.net.ConnectException -> "اتصال به سرور برقرار نشد؛ اینترنت را بررسی کنید."
+            is java.io.FileNotFoundException -> "فایل پیدا نشد یا اجازه خواندن آن وجود ندارد."
+            is SecurityException -> "اجازه لازم برای انجام این کار وجود ندارد."
+            is android.database.sqlite.SQLiteFullException -> "فضای ذخیره‌سازی دستگاه کافی نیست؛ کمی فضا خالی کنید."
+            is android.database.sqlite.SQLiteConstraintException -> "بعضی از اطلاعات با هم سازگار نیستند؛ اطلاعات فاکتور را بررسی کنید."
+            is android.database.sqlite.SQLiteDatabaseCorruptException -> "اطلاعات ذخیره‌شده آسیب دیده است؛ برنامه را پاک نکنید و با پشتیبانی تماس بگیرید."
+            is android.database.sqlite.SQLiteException -> "خواندن یا ذخیره اطلاعات روی دستگاه انجام نشد."
+            is org.json.JSONException -> "ساختار اطلاعات دریافتی معتبر نیست؛ دوباره اطلاعات را دریافت کنید."
+            is java.io.IOException -> "دریافت اطلاعات یا برقراری ارتباط ناموفق بود؛ شبکه را بررسی کنید."
             else -> null
+        }
+    }
+    /** Convert technical tax-authority diagnostics into clear Persian without exposing protocol codes. */
+    fun display(raw:String):String {
+        val value=raw.trim().take(1800)
+        if(value.isBlank()) return "علت خطا مشخص نشد؛ اطلاعات فاکتور را بررسی کنید."
+        val cleaned=value.replace(Regex("\\s*\\[[A-Za-z0-9_-]{2,40}\\]"),"").trim()
+        val upper=cleaned.uppercase(java.util.Locale.ROOT)
+        val fieldMessages=listOf(
+            listOf("SSTID","شناسه کالا","شناسه خدمت") to "شناسه کالا یا خدمت معتبر نیست؛ شناسه ثبت‌شده برای همان کالا را بررسی کنید.",
+            listOf("BID","TINB","BUYER","خریدار","شناسه ملی خریدار") to "مشخصات هویتی خریدار معتبر نیست؛ شناسه ملی یا اقتصادی خریدار را بررسی کنید.",
+            listOf("TINS","SELLER","فروشنده") to "مشخصات هویتی فروشنده یا مؤدی معتبر نیست؛ اطلاعات مؤدی را بررسی کنید.",
+            listOf("MU","UNIT","واحد سنجش") to "واحد سنجش یکی از کالاها معتبر نیست؛ واحد هر ردیف را اصلاح کنید.",
+            listOf("AM","QUANTITY","مقدار کالا","تعداد") to "تعداد یا مقدار یکی از اقلام معتبر نیست؛ مقدار ردیف‌ها را بررسی کنید.",
+            listOf("FEE","PRICE","مبلغ واحد","قیمت") to "قیمت واحد یکی از اقلام معتبر نیست؛ مبلغ ردیف را بررسی کنید.",
+            listOf("VRA","VAT","مالیات") to "نرخ یا مبلغ مالیات با اطلاعات صورتحساب مطابقت ندارد؛ نرخ مالیات اقلام را بررسی کنید.",
+            listOf("TBILL","TOTAL","جمع کل") to "جمع کل صورتحساب با مجموع اقلام و مالیات مطابقت ندارد؛ محاسبات فاکتور را بررسی کنید.",
+            listOf("INDATIM","DATE","تاریخ صدور","زمان صدور") to "تاریخ یا زمان صدور صورتحساب معتبر نیست؛ تاریخ و ساعت را اصلاح کنید.",
+            listOf("IRTAXID","REFERENCE","شماره مرجع") to "شماره مالیاتی صورتحساب مرجع معتبر نیست؛ فاکتور مرجع را بررسی کنید.",
+            listOf("TAXID","شماره مالیاتی") to "شماره مالیاتی صورتحساب معتبر نیست؛ اطلاعات صدور را بررسی کنید.",
+            listOf("SETM","SETTLEMENT","روش تسویه") to "روش تسویه یا سهم پرداخت نقدی و نسیه معتبر نیست؛ اطلاعات پرداخت را بررسی کنید."
+        )
+        fieldMessages.firstOrNull { (keys,_) -> keys.any { upper.contains(it) } }?.let { return it.second }
+        if(cleaned.any { it in '\u0600'..'\u06FF' }) return cleaned.take(900)
+        val lower=cleaned.lowercase(java.util.Locale.ROOT)
+        return when {
+            "duplicate" in lower -> "این صورتحساب یا شماره آن قبلاً ثبت شده است؛ سوابق ارسال را بررسی کنید."
+            "invalid" in lower || "not valid" in lower -> "یکی از اطلاعات صورتحساب معتبر نیست؛ مشخصات خریدار، کالا و مبالغ را بررسی کنید."
+            "unauthorized" in lower || "forbidden" in lower -> "دسترسی این مؤدی برای این عملیات تأیید نشد؛ اطلاعات اتصال مؤدی را بررسی کنید."
+            "timeout" in lower || "timed out" in lower -> "پاسخ سامانه دیر رسید؛ ابتدا وضعیت همین صورتحساب را استعلام کنید و دوباره ارسال نکنید."
+            else -> "سامانه مؤدیان صورتحساب را نپذیرفت، اما شرح فنی قابل ترجمه‌ای ارائه نکرد. اطلاعات خریدار، کالا، مبالغ و تاریخ صدور را بررسی کنید."
         }
     }
     fun describe(e:Throwable,fallback:String)=transport(e)?:fallback
