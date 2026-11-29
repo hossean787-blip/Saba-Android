@@ -889,8 +889,10 @@ class OfficialSubmissionServiceTest {
             override suspend fun inquire(companyId:Long,fiscalId:String,uid:String,taxId:String)=
                 LegacyInvoiceInquiry(uid,taxId,"correction-reference","SUCCESS",emptyList(),fiscalId)
         }
-        val result=direct.submitAndInquire(row.requestId)
-        assertEquals("ACCEPTED",result.state);assertEquals(1,posts);assertNull(result.signedReceipt)
+        val sent=direct.submitAndInquire(row.requestId)
+        assertEquals("SUBMITTED",sent.state);assertEquals(1,posts)
+        val result=direct.inquireLegacy(row.requestId)
+        assertEquals("ACCEPTED",result.state);assertNull(result.signedReceipt)
         assertEquals(parent,db.officialSubmissionDao().byId(parent.requestId))
         assertEquals(0,api.posts);assertEquals(0,api.gets)
     }
