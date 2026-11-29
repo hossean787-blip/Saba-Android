@@ -783,7 +783,7 @@ class MainActivity : ComponentActivity() {
                                         onCreateKeys = { page = Page.TAX_KEYS },onEditTaxpayer = { page = Page.COMPANIES },onNotice = ::notify)
                                 }
                             } else CompanyPlaceholder(loading)
-                            Page.OFFICIAL_SUBMISSION -> if (current != null) OfficialSubmissionScreen(db,account,current.companyId,::notify,onChanged={refresh()},accessToken=accessToken) else CompanyPlaceholder(loading)
+                            Page.OFFICIAL_SUBMISSION -> if (current != null) OfficialSubmissionScreen(db,account,current.companyId,::notify,onChanged={refresh()},accessToken=accessToken,onEditInvoice={ id -> openEventInvoiceId=id; page=Page.INVOICES }) else CompanyPlaceholder(loading)
                             Page.LEGACY_RECOVERY -> LegacyRecoveryScreen(db,account,onChanged={refresh()})
                             Page.CUSTOMERS -> if (current != null) key(current.companyId) {
                                 CustomerManagementScreen(db, current.companyId, current.customers, onChanged = { refresh() }, onNotice = ::notify, onEditing = { editing = it })
