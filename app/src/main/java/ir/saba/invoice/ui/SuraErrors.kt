@@ -141,7 +141,7 @@ internal object SuraErrors {
             "دریافت کلید سازمان" in cleaned -> return "کلید رمزگذاری سامانه دریافت نشد؛ اتصال اینترنت و دسترسی مؤدی را بررسی کنید."
             "امضا و رمزگذاری صورتحساب" in cleaned -> return "آماده‌سازی امن صورتحساب ناموفق بود؛ کلید خصوصی مؤدی را بررسی کنید."
         }
-        if(cleaned.any { it in '\\u0600'..'\\u06FF' }) return cleaned.take(900)
+        if(cleaned.any { it.code in 0x0600..0x06FF }) return cleaned.take(900)
         return "سامانه مؤدیان صورتحساب را نپذیرفت؛ شرح فنی قابل‌فهمی دریافت نشد. اطلاعات خریدار، کالا، مبالغ و تاریخ را بررسی کنید."
     }
     fun describe(e:Throwable,fallback:String)=transport(e)?:fallback
