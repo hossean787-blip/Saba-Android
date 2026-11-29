@@ -78,7 +78,7 @@ private fun OfficialSubmissionContent(db: SabaDatabase, account: AccountScope, c
             Text("اتصال مستقیم با شناسه یکتا و کلید خصوصی؛ نوع ۱، الگوی فروش ۱، اصلی، اصلاحی و ابطالی. پذیرش واقعی اسناد ارجاعی هنوز آزمون نشده است.")
             Text("ارسال آینده فقط زمان انتخابی محلی است؛ سامانه به‌صورت خودکار سند مالیاتی ارسال نمی‌کند و پس از موعد نیز تأیید دستی الزامی است.",
                 style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.secondary)
-            if (error.isNotBlank()) Text(error,color=MaterialTheme.colorScheme.error)
+            if (error.isNotBlank()) Text(SuraErrors.display(error),color=MaterialTheme.colorScheme.error)
             if (busy) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (sendStage.isNotBlank()) Text(sendStage, style=MaterialTheme.typography.bodyMedium)
@@ -152,7 +152,7 @@ private fun OfficialSubmissionContent(db: SabaDatabase, account: AccountScope, c
                     })
                     row.referenceNumber?.let { Text("شماره پیگیری: $it") }
                     if (isLegacyEvidenceMessage(row)) Text(invoiceTaxStatus(row))
-                    else row.lastError?.let { Text(it) }
+                    else row.lastError?.let { Text(SuraErrors.display(it)) }
                     if (row.state == "REJECTED" || (row.state == "PREPARED" && !row.lastError.isNullOrBlank())) {
                         Text("این صورتحساب به اصلاح نیاز دارد؛ اطلاعات فاکتور قبلی حفظ شده است.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.error)
                         Button(enabled=!busy,onClick={ onEditInvoice(row.invoiceId) },modifier=Modifier.fillMaxWidth()) { Text("ویرایش و اصلاح همین فاکتور") }
@@ -212,7 +212,7 @@ private fun OfficialSubmissionContent(db: SabaDatabase, account: AccountScope, c
                     Text(invoiceTaxStatus(result))
                     Text("شماره مالیاتی: " + result.taxId)
                     result.referenceNumber?.let { Text("شماره پیگیری: " + it) }
-                    result.lastError?.let { Text(it) }
+                    result.lastError?.let { Text(SuraErrors.display(it)) }
                     if (!terminal) Text("استعلام خودکار این مرحله پایان یافت؛ از سوابق همان درخواست را دوباره استعلام کنید. ارسال مجدد ممنوع است.")
                 }
             },
