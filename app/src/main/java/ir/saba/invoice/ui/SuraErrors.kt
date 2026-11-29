@@ -104,37 +104,46 @@ internal object SuraErrors {
             else -> null
         }
     }
-    /** Convert technical tax-authority diagnostics into clear Persian without exposing protocol codes. */
+    /** Convert authority diagnostics to Persian; protocol identifiers are never shown. */
     fun display(raw:String):String {
         val value=raw.trim().take(1800)
         if(value.isBlank()) return "علت خطا مشخص نشد؛ اطلاعات فاکتور را بررسی کنید."
-        val withoutTrace=value.replace(Regex("\\s*\\[[A-Za-z0-9_-]{2,40}\\]"),"").trim()
-        val upper=withoutTrace.uppercase(java.util.Locale.ROOT)
-        val cleaned=withoutTrace.replace(Regex("^[A-Za-z0-9_-]{1,40}\\s*[—:-]\\s*"),"").trim()
-        val fieldMessages=listOf(
-            listOf("SSTID","شناسه کالا","شناسه خدمت") to "شناسه کالا یا خدمت معتبر نیست؛ شناسه ثبت‌شده برای همان کالا را بررسی کنید.",
-            listOf("BID","TINB","BUYER","خریدار","شناسه ملی خریدار") to "مشخصات هویتی خریدار معتبر نیست؛ شناسه ملی یا اقتصادی خریدار را بررسی کنید.",
-            listOf("TINS","SELLER","فروشنده") to "مشخصات هویتی فروشنده یا مؤدی معتبر نیست؛ اطلاعات مؤدی را بررسی کنید.",
-            listOf("MU","UNIT","واحد سنجش") to "واحد سنجش یکی از کالاها معتبر نیست؛ واحد هر ردیف را اصلاح کنید.",
-            listOf("AM","QUANTITY","مقدار کالا","تعداد") to "تعداد یا مقدار یکی از اقلام معتبر نیست؛ مقدار ردیف‌ها را بررسی کنید.",
-            listOf("FEE","PRICE","مبلغ واحد","قیمت") to "قیمت واحد یکی از اقلام معتبر نیست؛ مبلغ ردیف را بررسی کنید.",
-            listOf("VRA","VAT","مالیات") to "نرخ یا مبلغ مالیات با اطلاعات صورتحساب مطابقت ندارد؛ نرخ مالیات اقلام را بررسی کنید.",
-            listOf("TBILL","TOTAL","جمع کل") to "جمع کل صورتحساب با مجموع اقلام و مالیات مطابقت ندارد؛ محاسبات فاکتور را بررسی کنید.",
-            listOf("INDATIM","DATE","تاریخ صدور","زمان صدور") to "تاریخ یا زمان صدور صورتحساب معتبر نیست؛ تاریخ و ساعت را اصلاح کنید.",
-            listOf("IRTAXID","REFERENCE","شماره مرجع") to "شماره مالیاتی صورتحساب مرجع معتبر نیست؛ فاکتور مرجع را بررسی کنید.",
-            listOf("TAXID","شماره مالیاتی") to "شماره مالیاتی صورتحساب معتبر نیست؛ اطلاعات صدور را بررسی کنید.",
-            listOf("SETM","SETTLEMENT","روش تسویه") to "روش تسویه یا سهم پرداخت نقدی و نسیه معتبر نیست؛ اطلاعات پرداخت را بررسی کنید."
-        )
-        fieldMessages.firstOrNull { (keys,_) -> keys.any { upper.contains(it) } }?.let { return it.second }
-        if(cleaned.any { it in '\u0600'..'\u06FF' }) return cleaned.take(900)
-        val lower=cleaned.lowercase(java.util.Locale.ROOT)
-        return when {
-            "duplicate" in lower -> "این صورتحساب یا شماره آن قبلاً ثبت شده است؛ سوابق ارسال را بررسی کنید."
-            "invalid" in lower || "not valid" in lower -> "یکی از اطلاعات صورتحساب معتبر نیست؛ مشخصات خریدار، کالا و مبالغ را بررسی کنید."
-            "unauthorized" in lower || "forbidden" in lower -> "دسترسی این مؤدی برای این عملیات تأیید نشد؛ اطلاعات اتصال مؤدی را بررسی کنید."
-            "timeout" in lower || "timed out" in lower -> "پاسخ سامانه دیر رسید؛ ابتدا وضعیت همین صورتحساب را استعلام کنید و دوباره ارسال نکنید."
-            else -> "سامانه مؤدیان صورتحساب را نپذیرفت، اما شرح فنی قابل ترجمه‌ای ارائه نکرد. اطلاعات خریدار، کالا، مبالغ و تاریخ صدور را بررسی کنید."
+        var cleaned=value
+            .replace(Regex("\\s*\\[[A-Za-z0-9_-]{2,40}\\]")," ")
+            .replace(Regex("\\b(?:E[0-9]{2,8}|HTTP[-_ ]?[0-9]{3}|NET-[A-Z-]+|TAX-[A-Z0-9_-]+|REF-[A-Z0-9_-]+)\\b",RegexOption.IGNORE_CASE)," ")
+            .replace(Regex("\\b(?:GET_TOKEN|GET_SERVER_INFORMATION|INVOICE\\.V01(?:\\.FAST)?|INQUIRY_BY_UID)\\b",RegexOption.IGNORE_CASE)," ")
+            .replace(Regex("\\s+")," ").trim()
+        cleaned=cleaned.replace(Regex("^[A-Za-z0-9_.-]{1,48}\\s*[—:-]\\s*"),"").trim()
+        val upper=cleaned.uppercase(java.util.Locale.ROOT)
+        fun hasField(vararg names:String):Boolean = names.any { name ->
+            Regex("(?<![A-Z0-9_])"+Regex.escape(name)+"(?![A-Z0-9_])",RegexOption.IGNORE_CASE).containsMatchIn(upper)
         }
+        when {
+            hasField("SSTID","شناسه کالا","شناسه خدمت") -> return "شناسه کالا یا خدمت معتبر نیست؛ شناسه ثبت‌شده برای همان کالا را بررسی کنید."
+            hasField("BID","TINB","BUYER","خریدار","شناسه ملی خریدار") -> return "مشخصات هویتی خریدار معتبر نیست؛ شناسه ملی یا اقتصادی خریدار را بررسی کنید."
+            hasField("TINS","SELLER","فروشنده") -> return "مشخصات هویتی فروشنده یا مؤدی معتبر نیست؛ اطلاعات مؤدی را بررسی کنید."
+            hasField("MU","UNIT","واحد سنجش") -> return "واحد سنجش یکی از کالاها معتبر نیست؛ واحد هر ردیف را اصلاح کنید."
+            hasField("AM","QUANTITY","مقدار کالا","تعداد") -> return "تعداد یا مقدار یکی از اقلام معتبر نیست؛ مقدار ردیف‌ها را بررسی کنید."
+            hasField("FEE","PRICE","مبلغ واحد","قیمت") -> return "قیمت واحد یکی از اقلام معتبر نیست؛ مبلغ ردیف را بررسی کنید."
+            hasField("VRA","VAT","مالیات") -> return "نرخ یا مبلغ مالیات با اطلاعات صورتحساب مطابقت ندارد؛ نرخ مالیات اقلام را بررسی کنید."
+            hasField("TBILL","TOTAL","جمع کل") -> return "جمع کل صورتحساب با مجموع اقلام و مالیات مطابقت ندارد؛ محاسبات فاکتور را بررسی کنید."
+            hasField("INDATIM","DATE","تاریخ صدور","زمان صدور") -> return "تاریخ یا زمان صدور صورتحساب معتبر نیست؛ تاریخ و ساعت را اصلاح کنید."
+            hasField("IRTAXID","REFERENCE","شماره مرجع") -> return "شماره مالیاتی صورتحساب مرجع معتبر نیست؛ فاکتور مرجع را بررسی کنید."
+            hasField("TAXID","شماره مالیاتی") -> return "شماره مالیاتی صورتحساب معتبر نیست؛ اطلاعات صدور را بررسی کنید."
+            hasField("SETM","SETTLEMENT","روش تسویه") -> return "روش تسویه یا سهم پرداخت نقدی و نسیه معتبر نیست؛ اطلاعات پرداخت را بررسی کنید."
+        }
+        val lower=cleaned.lowercase(java.util.Locale.ROOT)
+        when {
+            "duplicate" in lower -> return "این صورتحساب یا شماره آن قبلاً ثبت شده است؛ سوابق ارسال را بررسی کنید."
+            "invalid" in lower || "not valid" in lower -> return "یکی از اطلاعات صورتحساب معتبر نیست؛ مشخصات خریدار، کالا و مبالغ را بررسی کنید."
+            "unauthorized" in lower || "forbidden" in lower -> return "دسترسی این مؤدی برای این عملیات تأیید نشد؛ اطلاعات اتصال مؤدی را بررسی کنید."
+            "timeout" in lower || "timed out" in lower -> return "پاسخ سامانه دیر رسید؛ ابتدا وضعیت همین صورتحساب را استعلام کنید و دوباره ارسال نکنید."
+            "دریافت توکن مؤدی" in cleaned -> return "ارتباط امن با سامانه برقرار نشد؛ اطلاعات اتصال مؤدی و اینترنت را بررسی کنید."
+            "دریافت کلید سازمان" in cleaned -> return "کلید رمزگذاری سامانه دریافت نشد؛ اتصال اینترنت و دسترسی مؤدی را بررسی کنید."
+            "امضا و رمزگذاری صورتحساب" in cleaned -> return "آماده‌سازی امن صورتحساب ناموفق بود؛ کلید خصوصی مؤدی را بررسی کنید."
+        }
+        if(cleaned.any { it in '\\u0600'..'\\u06FF' }) return cleaned.take(900)
+        return "سامانه مؤدیان صورتحساب را نپذیرفت؛ شرح فنی قابل‌فهمی دریافت نشد. اطلاعات خریدار، کالا، مبالغ و تاریخ را بررسی کنید."
     }
     fun describe(e:Throwable,fallback:String)=transport(e)?:fallback
 }
