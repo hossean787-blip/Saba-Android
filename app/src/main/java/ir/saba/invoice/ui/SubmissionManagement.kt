@@ -100,7 +100,7 @@ internal fun SubmissionManagementDialog(invoice:Invoice,row:OfficialSubmission?,
                         row?.let {
                             Text("شماره مالیاتی: "+it.taxId,style=MaterialTheme.typography.bodySmall)
                             Text("شماره پیگیری: "+(it.referenceNumber?:"دریافت نشده"),style=MaterialTheme.typography.bodySmall)
-                            it.lastError?.takeUnless{_->isLegacyEvidenceMessage(it)}?.let{msg->Text(msg.take(2000),style=MaterialTheme.typography.bodySmall)}
+                            it.lastError?.takeUnless{_->isLegacyEvidenceMessage(it)}?.let{msg->Text(SuraErrors.display(msg),style=MaterialTheme.typography.bodySmall)}
                         }
                         if(pending) Text("درخواست آغاز شده؛ حذف، لغو و ارسال دوباره مجاز نیست.",color=MaterialTheme.colorScheme.error)
                     }
@@ -152,7 +152,7 @@ internal fun SubmissionManagementDialog(invoice:Invoice,row:OfficialSubmission?,
                             Text("شماره مالیاتی: "+old.taxId,style=MaterialTheme.typography.bodySmall)
                             Text("آماده‌سازی: "+managementTime(old.preparedAt),style=MaterialTheme.typography.bodySmall)
                             Text("بایگانی: "+managementTime(old.archivedAt),style=MaterialTheme.typography.bodySmall)
-                            old.lastError?.let{Text(it.take(1800),style=MaterialTheme.typography.bodySmall)}
+                            old.lastError?.let{Text(SuraErrors.display(it),style=MaterialTheme.typography.bodySmall)}
                         }
                     }
                 }
