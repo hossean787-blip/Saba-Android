@@ -6,8 +6,8 @@ android {
         applicationId = "ir.sabagostar.suramanager"
         minSdk = 23
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.1.9"
+        versionCode = 13
+        versionName = "1.2.0"
     }
     // Optional production signing: only through existing trusted CI secrets, never in source or APK.
     val storePath = System.getenv("SURA_RELEASE_STORE_FILE")
