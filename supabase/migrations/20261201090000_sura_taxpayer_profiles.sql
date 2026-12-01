@@ -13,11 +13,12 @@ create index if not exists sura_taxpayer_profiles_owner_name_idx
 alter table public.sura_taxpayer_profiles enable row level security;
 revoke all on public.sura_taxpayer_profiles from public, anon;
 grant select, insert, update on public.sura_taxpayer_profiles to authenticated;
+grant select, insert, update, delete on public.sura_taxpayer_profiles to service_role;
 drop policy if exists sura_taxpayer_profiles_owner_access on public.sura_taxpayer_profiles;
 create policy sura_taxpayer_profiles_owner_access
   on public.sura_taxpayer_profiles
   for all to authenticated
-  using (auth.uid() = owner_id)
-  with check (auth.uid() = owner_id);
+  using ((select auth.uid()) = owner_id)
+  with check ((select auth.uid()) = owner_id);
 comment on table public.sura_taxpayer_profiles is
   'Owner-scoped taxpayer display names and contact phones synchronized from SURA Android; no tax credentials or national identifiers are stored.';
