@@ -53,7 +53,7 @@ fun AccountScreen(
     onTransferCharge: () -> Unit,
     onLogout: () -> Unit,
     onExcelAction: (String, String) -> Unit = { _, _ -> },
-    onSaveProfile: suspend (String, String) -> Unit = {}
+    onSaveProfile: suspend (String, String) -> Unit = { _, _ -> }
 ) {
     key(ownerId) { AccountContent(ownerId,taxpayerCharge,ownerCharge,busy,ownerName,ownerEmail,onTransferCharge,onLogout,onExcelAction,onSaveProfile) }
 }
