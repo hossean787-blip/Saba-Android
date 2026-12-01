@@ -639,10 +639,10 @@ button{touch-action:manipulation}
  .modal-head{padding:16px 18px}.modal-body{padding:16px}.modal-foot{padding:13px 16px;position:sticky;bottom:0;background:var(--bg2)}
  .toast-wrap{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px))}
  .toast{width:100%;font-size:.8rem}
- .mobile-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;right:0;left:0;bottom:0;z-index:90;padding:7px 7px calc(7px + env(safe-area-inset-bottom,0px));background:rgba(18,26,45,.96);border-top:1px solid var(--border);backdrop-filter:blur(18px);box-shadow:0 -8px 28px rgba(0,0,0,.16)}
+ .mobile-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;right:0;left:0;bottom:0;z-index:90;padding:7px 7px calc(7px + env(safe-area-inset-bottom,0px));background:rgba(18,26,45,.96);border-top:1px solid var(--border);backdrop-filter:blur(18px);box-shadow:0 -8px 28px rgba(0,0,0,.16)}
  :root[data-theme="light"] .mobile-bottom-nav{background:rgba(255,255,255,.96)}
- .mobile-tab{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;border:0;border-radius:12px;background:transparent;color:var(--fg3);font-size:.61rem;font-weight:600;padding:4px 2px}
- .mobile-tab svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .mobile-tab{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;border:0;border-radius:12px;background:transparent;color:var(--fg3);font-size:.54rem;font-weight:600;padding:4px 1px}
+ .mobile-tab svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .mobile-tab.active{color:var(--accent);background:var(--accent-bg)}
  .drawer-backdrop{z-index:98}
  .sidebar{z-index:99}
@@ -821,10 +821,12 @@ button{touch-action:manipulation}
     </div>
   </div>
   <nav class="mobile-bottom-nav" aria-label="دسترسی سریع موبایل">
+    <button type="button" class="mobile-tab" data-page="users" onclick="showPage('users')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.5-5.5 6.5-5.5s6 2 6.5 5.5M17 8a3 3 0 010 6M17 17c2.5.2 4 1.2 4.5 3"/></svg><span>کاربران</span></button>
+    <button type="button" class="mobile-tab" data-page="directory" onclick="showPage('directory')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>بانک اطلاعات</span></button>
     <button type="button" class="mobile-tab active" data-page="dashboard" onclick="showPage('dashboard')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>خانه</span></button>
-    <button type="button" class="mobile-tab" data-page="directory" onclick="showPage('directory')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.5-3.5 2.5-5.5 6-5.5s5.5 2 6 5.5M17 8h4M19 6v4"/></svg><span>بانک اطلاعات</span></button>
     <button type="button" class="mobile-tab" data-page="credits" onclick="showPage('credits')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>اعتبار</span></button>
-    <button type="button" class="mobile-tab" data-page="payments" onclick="showPage('payments')"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM4 7l2-3h12l2 3M8 13h8"/></svg><span>پرداخت‌ها</span></button>
+    <button type="button" class="mobile-tab" data-page="packages" onclick="showPage('packages')"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/></svg><span>بسته‌ها</span></button>
+    <button type="button" class="mobile-tab" data-page="payments" onclick="showPage('payments')"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM4 7l2-3h12l2 3M8 13h8"/></svg><span>پرداخت</span></button>
     <button type="button" class="mobile-tab" data-page="reports" onclick="showPage('reports')"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-8M22 20H2"/></svg><span>گزارش</span></button>
   </nav>
 </div>
