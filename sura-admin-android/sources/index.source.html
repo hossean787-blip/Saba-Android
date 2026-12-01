@@ -639,10 +639,10 @@ button{touch-action:manipulation}
  .modal-head{padding:16px 18px}.modal-body{padding:16px}.modal-foot{padding:13px 16px;position:sticky;bottom:0;background:var(--bg2)}
  .toast-wrap{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom,0px))}
  .toast{width:100%;font-size:.8rem}
- .mobile-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;right:0;left:0;bottom:0;z-index:90;padding:7px 7px calc(7px + env(safe-area-inset-bottom,0px));background:rgba(18,26,45,.96);border-top:1px solid var(--border);backdrop-filter:blur(18px);box-shadow:0 -8px 28px rgba(0,0,0,.16)}
+ .mobile-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;right:0;left:0;bottom:0;z-index:90;padding:7px 7px calc(7px + env(safe-area-inset-bottom,0px));background:rgba(18,26,45,.96);border-top:1px solid var(--border);backdrop-filter:blur(18px);box-shadow:0 -8px 28px rgba(0,0,0,.16)}
  :root[data-theme="light"] .mobile-bottom-nav{background:rgba(255,255,255,.96)}
- .mobile-tab{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;border:0;border-radius:12px;background:transparent;color:var(--fg3);font-size:.61rem;font-weight:600;padding:4px 2px}
- .mobile-tab svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .mobile-tab{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;border:0;border-radius:12px;background:transparent;color:var(--fg3);font-size:.54rem;font-weight:600;padding:4px 1px}
+ .mobile-tab svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .mobile-tab.active{color:var(--accent);background:var(--accent-bg)}
  .drawer-backdrop{z-index:98}
  .sidebar{z-index:99}
@@ -736,7 +736,7 @@ button{touch-action:manipulation}
       </div>
       <div class="nav-section">
         <div class="nav-section-title">مدیریت</div>
-        <div class="nav-item" onclick="showPage('users')">
+        <div class="nav-item" data-min-role="staff" onclick="showPage('users')">
           <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="6" r="3"/><path d="M3 16c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
           کاربران و مودیان
         </div>
@@ -821,10 +821,12 @@ button{touch-action:manipulation}
     </div>
   </div>
   <nav class="mobile-bottom-nav" aria-label="دسترسی سریع موبایل">
+    <button type="button" class="mobile-tab" data-min-role="staff" data-page="users" onclick="showPage('users')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.5-5.5 6.5-5.5s6 2 6.5 5.5M17 8a3 3 0 010 6M17 17c2.5.2 4 1.2 4.5 3"/></svg><span>کاربران</span></button>
+    <button type="button" class="mobile-tab" data-min-role="staff" data-page="directory" onclick="showPage('directory')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>بانک اطلاعات</span></button>
     <button type="button" class="mobile-tab active" data-page="dashboard" onclick="showPage('dashboard')"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>خانه</span></button>
-    <button type="button" class="mobile-tab" data-page="directory" onclick="showPage('directory')"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c.5-3.5 2.5-5.5 6-5.5s5.5 2 6 5.5M17 8h4M19 6v4"/></svg><span>بانک اطلاعات</span></button>
     <button type="button" class="mobile-tab" data-page="credits" onclick="showPage('credits')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>اعتبار</span></button>
-    <button type="button" class="mobile-tab" data-page="payments" onclick="showPage('payments')"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM4 7l2-3h12l2 3M8 13h8"/></svg><span>پرداخت‌ها</span></button>
+    <button type="button" class="mobile-tab" data-page="packages" onclick="showPage('packages')"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10"/></svg><span>بسته‌ها</span></button>
+    <button type="button" class="mobile-tab" data-page="payments" onclick="showPage('payments')"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4zM4 7l2-3h12l2 3M8 13h8"/></svg><span>پرداخت</span></button>
     <button type="button" class="mobile-tab" data-page="reports" onclick="showPage('reports')"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-8M22 20H2"/></svg><span>گزارش</span></button>
   </nav>
 </div>
@@ -855,6 +857,7 @@ let JWT_EXP = 0;
 let CURRENT_EMAIL = '';
 let renderSerial = 0;
 let currentPage = 'dashboard';
+let ownerDirectoryPage = 1;
 let currentData = {};
 let ADMIN_ROLE = 'viewer';
 const ROLE_LABELS = { admin: 'مدیر ارشد', editor: 'ویرایشگر', viewer: 'ناظر' };
@@ -1246,47 +1249,56 @@ async function renderDashboard(c) {
 
 // ── Users ────────────────────────────────────────────────
 async function renderUsers(c) {
-  const [wlt,tax] = await Promise.all([
-    sbGet('sura_owner_wallets?select=owner_id,credits,updated_at&order=credits.desc&limit=1000'),
-    sbGet('sura_taxpayer_wallets?select=owner_id,local_taxpayer_id,credits,updated_at&order=credits.desc&limit=1000')
-  ]);
-  const isAdmin = CAN.adjustWallet(), canTransfer = CAN.transferCredit();
-  c.innerHTML = `
-  <div class="empty-note">در این بخش کیف‌پول‌های سروری نمایش داده می‌شود. اطلاعات شناسنامه‌ای کامل مؤدیان هنوز در پایگاه داده محلی اپ مشتری هستند؛ تنها شناسه محلی مؤدی و اعتبار آن در سرور قابل مشاهده است.</div>
-  ${wlt.length>=1000||tax.length>=1000?'<div class="empty-note">نمای این بخش به ۱۰۰۰ کیف‌پول محدود است.</div>':''}
-  <div class="panel">
-    <div class="panel-head"><h3>کیف‌پول کاربران</h3><span>${fmtNum(wlt.length)} مالک</span>
-      ${isAdmin?'<span class="panel-actions"><button class="action-btn" onclick="openGiftModal()">+ اعطای اعتبار</button></span>':''}</div>
-    <div class="filters"><input class="search-input" placeholder="جست‌وجوی شناسه مالک…" aria-label="جست‌وجوی مالک" oninput="filterOwnerTable(this.value)"></div>
-    <div class="tbl-wrap"><table id="owner-table"><thead><tr><th>شناسه مالک</th><th>اعتبار</th><th>آخرین تغییر</th><th>عملیات</th></tr></thead><tbody>
-    ${wlt.map(w=>`<tr data-uid="${html(w.owner_id)}"><td dir="ltr">${html(w.owner_id)}</td>
-    <td><span class="badge ${w.credits>0?'green':'gray'}">${fmtNum(w.credits)} واحد</span></td><td>${fmtDate(w.updated_at)}</td>
-    <td>${canTransfer?`<button class="action-btn" onclick="openTransferModal('${html(w.owner_id)}',${Number(w.credits)})">انتقال</button>`:''}
-    ${isAdmin?`<button class="action-btn" onclick="openAdjustModal('${html(w.owner_id)}',${Number(w.credits)},null)">اصلاح</button>`:''}</td></tr>`).join('') || '<tr><td colspan="4" class="empty-note">کیف‌پولی وجود ندارد.</td></tr>'}
-    </tbody></table></div>
-  </div>
-  <div class="panel"><div class="panel-head"><h3>اعتبار مؤدیان</h3><span>${fmtNum(tax.length)} مؤدی</span></div>
-  <div class="tbl-wrap"><table><thead><tr><th>شناسه مالک</th><th>کد مؤدی</th><th>اعتبار</th><th>آخرین تغییر</th><th>عملیات</th></tr></thead><tbody>
-  ${tax.map(t=>`<tr><td dir="ltr">${html(t.owner_id.slice(0,12))}…</td><td>${fmtNum(t.local_taxpayer_id)}</td>
-  <td><span class="badge ${t.credits>0?'blue':'gray'}">${fmtNum(t.credits)} واحد</span></td><td>${fmtDate(t.updated_at)}</td>
-  <td>${isAdmin?`<button class="action-btn" onclick="openAdjustModal('${html(t.owner_id)}',${Number(t.credits)},${Number(t.local_taxpayer_id)})">اصلاح</button>`:'—'}</td></tr>`).join('') || '<tr><td colspan="5" class="empty-note">مودی دارای کیف‌پول ثبت نشده است.</td></tr>'}
-  </tbody></table></div></div>`;
+  const d=await managerFetch('users-directory',{page:ownerDirectoryPage,perPage:30});
+  const owners=d.owners||[];
+  const isAdmin=CAN.adjustWallet(),canTransfer=CAN.transferCredit();
+  c.innerHTML=`
+  <div class="section-hero"><span class="eyebrow">CUSTOMER ACCOUNTS</span><h2>کاربران و مودیان</h2>
+   <p>اعتبار هر مالک و مودیان زیرمجموعه او؛ اطلاعات شناسایی فقط در جزئیات لازم و بدون نمایش شناسه‌ها.</p></div>
+  <div class="filters"><input class="search-input" id="owner-directory-search" placeholder="جست‌وجوی نام مالک یا مودی" aria-label="جست‌وجوی نام مالک یا مودی" oninput="filterOwnerTable(this.value)"></div>
+  <div class="empty-note">در این فهرست فقط نام و مانده اعتبار نمایش داده می‌شود. هیچ شناسه مالک یا مودی در صفحه نشان داده نمی‌شود.</div>
+    ${owners.map(u=>{
+    const taxpayers=u.taxpayers||[];
+    const ownerName=managerDisplayName(u);
+    const q=(ownerName+' '+(u.email||'')+' '+(u.mobile||'')+' '+taxpayers.map(t=>t.full_name||'').join(' ')).toLowerCase();
+    return `<section class="panel owner-directory-card" data-q="${html(q)}">
+      <div class="panel-head"><div><h3>${html(ownerName)}</h3><small class="muted">مالک حساب</small></div>
+       <span class="badge ${Number(u.owner_credits)>0?'green':'gray'}">شارژ مالک: ${fmtNum(u.owner_credits)} واحد</span>
+      </div>
+      <div class="manager-facts"><div><small>تعداد مودیان</small><strong>${fmtNum(taxpayers.length)}</strong></div><div><small>شماره تماس</small><strong dir="ltr">${html(u.mobile||'ثبت نشده')}</strong></div></div>
+      <div class="tbl-wrap"><table><thead><tr><th>نام و نام خانوادگی مودی</th><th>شارژ مودی</th><th>عملیات</th></tr></thead><tbody>
+       ${taxpayers.map(t=>{
+        const name=String(t.full_name||'').trim()||'نام ثبت نشده';
+        return `<tr><td>${html(name)}</td><td><span class="badge ${Number(t.credits)>0?'blue':'gray'}">${fmtNum(t.credits)} واحد</span></td><td>
+         ${canTransfer?`<button class="action-btn" onclick="openTransferNamedModal('${html(u.id)}',${Number(t.local_taxpayer_id)},${Number(u.owner_credits)},${safeJSString(name)})">انتقال شارژ</button>`:''}
+         ${isAdmin?`<button class="action-btn" onclick="openAdjustModal('${html(u.id)}',${Number(t.credits)},${Number(t.local_taxpayer_id)})">اصلاح شارژ</button>`:''}
+        </td></tr>`;
+       }).join('')||'<tr><td colspan="3" class="empty-note">مودی ثبت‌شده‌ای برای این مالک همگام نشده است.</td></tr>'}
+      </tbody></table></div>
+      ${isAdmin?`<div class="panel-actions"><button class="action-btn" onclick="openAdjustModal('${html(u.id)}',${Number(u.owner_credits)},null)">اصلاح شارژ مالک</button></div>`:''}
+    </section>`;
+  }).join('')||'<div class="empty-note">کاربری برای نمایش وجود ندارد.</div>'}
+  <div class="panel-actions"><button class="action-btn" ${ownerDirectoryPage===1?'disabled':''} onclick="setOwnerDirectoryPage(${ownerDirectoryPage-1})">قبلی</button><span>صفحه ${fmtNum(ownerDirectoryPage)}</span><button class="action-btn" ${!d.nextPage?'disabled':''} onclick="setOwnerDirectoryPage(${ownerDirectoryPage+1})">بعدی</button></div>`;
 }
+function setOwnerDirectoryPage(page){ownerDirectoryPage=Math.max(1,Number(page)||1);showPage('users');}
+
 
 
 function filterOwnerTable(q) {
-  document.querySelectorAll('#owner-table tbody tr').forEach(tr => {
-    tr.style.display = q ? (tr.dataset.uid||'').includes(q) ? '' : 'none' : '';
+  const query=String(q||'').trim().toLowerCase();
+  document.querySelectorAll('.owner-directory-card').forEach(card=>{
+    card.style.display=!query||(card.getAttribute('data-q')||'').includes(query)?'':'none';
   });
 }
 
-function openTransferModal(uid, bal) {
-  if (!CAN.transferCredit()) return toast('دسترسی کافی ندارید','error');
-  openModal('انتقال اعتبار به مؤدی', `
-    <div class="empty-note">موجودی مالک: ${fmtNum(bal)} واحد. انتقال فقط از موجودی مالک به مؤدی همین مالک است.</div>
-    <div class="field-row"><label>شناسه عددی مؤدی</label><input type="number" id="m-taxpayer" min="1" step="1"></div>
-    <div class="field-row"><label>تعداد اعتبار</label><input type="number" id="m-amount" min="1" max="${bal}" step="1"></div>`,
-    `<button class="btn btn-ghost" onclick="closeModal()">انصراف</button><button id="modal-submit" class="btn btn-accent" onclick="doTransfer('${uid}')">تأیید انتقال</button>`
+function openTransferNamedModal(uid,taxpayer,balance,name) {
+  if(!CAN.transferCredit())return toast('دسترسی کافی ندارید','error');
+  openModal('انتقال اعتبار به مودی',`
+    <div class="empty-note">انتقال به مودی: <b>${html(name)}</b></div>
+    <div class="empty-note">موجودی مالک: ${fmtNum(balance)} واحد؛ انتقال فقط از اعتبار همین مالک انجام می‌شود.</div>
+    <input type="hidden" id="m-taxpayer" value="${Number(taxpayer)}">
+    <div class="field-row"><label>تعداد اعتبار برای انتقال</label><input type="number" id="m-amount" min="1" max="${Number(balance)}" step="1"></div>`,
+    `<button class="btn btn-ghost" onclick="closeModal()">انصراف</button><button class="btn btn-accent" onclick="doTransfer('${uid}',${safeJSString(name)})">تأیید انتقال</button>`
   );
   document.getElementById('modal').dataset.request=newUUID();
 }
@@ -1296,10 +1308,10 @@ async function submitBusy(task) {
   if(b) b.disabled=true;
   try {await task();} finally{if(b)b.disabled=false;}
 }
-async function doTransfer(owner) {return submitBusy(async()=>{
+async function doTransfer(owner, taxpayerName='مودی') {return submitBusy(async()=>{
   const t=Number(document.getElementById('m-taxpayer').value), c=Number(document.getElementById('m-amount').value);
-  if(!Number.isSafeInteger(t)||t<1||!Number.isSafeInteger(c)||c<1) return toast('شناسه و اعتبار باید عدد صحیح مثبت باشند.','error');
-  if(!confirm('انتقال '+fmtNum(c)+' واحد اعتبار به مؤدی '+fmtNum(t)+' انجام شود؟'))return;
+  if(!Number.isSafeInteger(t)||t<1||!Number.isSafeInteger(c)||c<1) return toast('اطلاعات انتقال معتبر نیست.','error');
+  if(!confirm('انتقال '+fmtNum(c)+' واحد اعتبار به «'+String(taxpayerName||'مودی')+'» انجام شود؟'))return;
   try {const r=await sbRpc('sura_transfer_owner_credit',{p_owner:owner,p_taxpayer:t,p_credits:c,p_request:document.getElementById('modal').dataset.request});
     if(r?.error)throw new Error(r.error); toast('انتقال ثبت شد. شماره پیگیری: '+r.receipt,'success');closeModal();showPage('users');
   }catch(e){toast('انتقال ناموفق: '+parseError(e),'error');}

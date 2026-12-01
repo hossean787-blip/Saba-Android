@@ -35,15 +35,22 @@ assert 'ACTION_CREATE_DOCUMENT' in java
 assert 'zipFiles' in js and 'makeXlsx' in js
 assert 'renderDirectory' in manager and 'managerFetch' in manager
 assert 'admin/manager.js' in java
-assert 'versionCode = 12' in (ROOT/'app/build.gradle.kts').read_text()
+assert 'versionCode = 13' in (ROOT/'app/build.gradle.kts').read_text()
 assert 'class="mobile-bottom-nav"' in html and 'data-page="dashboard"' in html
 assert 'safe-area-inset-bottom' in html and 'min-width:620px' in html
 assert 'openSelectedGift' in manager and 'saveSelectedGift' in manager
 assert 'owner-search' in (ROOT/'backend/sura-manager-api.ts').read_text(encoding='utf8')
 assert 'user_metadata' in (ROOT/'backend/sura-manager-api.ts').read_text(encoding='utf8')
 assert 'searchGiftOwners' in manager_source and 'searchGiftOwners' in manager
-assert 'نام و نام خانوادگی' in manager_source and 'ایمیل مالک' in manager_source and 'شماره موبایل' in manager_source
-assert 'بانک اطلاعات کاربران' in manager_source and 'بانک اطلاعات' in source_html
+assert 'نام و نام خانوادگی مالک' in manager_source and 'شماره تلفن' in manager_source
+assert 'اطلاعات مودیان موجود' in manager_source and 'بانک اطلاعات' in source_html
+assert 'users-directory' in manager_source and 'users-directory' in source_html
+assert 'CUSTOMER ACCOUNTS' in source_html and 'شارژ مالک' in source_html
+mobile_nav = re.search(r'<nav class="mobile-bottom-nav"[^>]*>([\s\S]*?)</nav>', source_html)
+assert mobile_nav and len(re.findall(r'class="mobile-tab(?: active)?"', mobile_nav.group(1))) == 7
+assert mobile_nav.group(1).index('data-page="users"') < mobile_nav.group(1).index('data-page="directory"')
+assert 'data-min-role="staff" data-page="users"' in source_html
+assert 'data-min-role="staff" data-page="directory"' in source_html
 assert "meta.mobile||meta.phone" in (ROOT/'backend/sura-manager-api.ts').read_text(encoding='utf8')
 assert '--sura-system-bottom-inset' in source_html and '--sura-system-bottom-inset' in html
 assert 'applySystemBottomInset' in java and 'view.setPadding(bar.left, bar.top, bar.right, 0)' in java

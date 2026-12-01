@@ -22,6 +22,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build manager WebView assets and compiled API from source
+        run: |
+          npm --prefix sura-admin-android install --ignore-scripts --no-audit --no-fund
+          npm --prefix sura-admin-android run web:build
+          node sura-admin-android/tools/build-manager-api.cjs
       - name: Build independent Debug APK
         shell: bash
         run: |

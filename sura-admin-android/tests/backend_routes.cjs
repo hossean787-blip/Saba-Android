@@ -15,8 +15,9 @@ async function fetchMock(url,opts={}){
   return u.searchParams.has('user_id')?ok([{role}]):ok([{user_id:actor,role:'admin',updated_at:'2026-11-09T00:00:00Z'}]);
  }
  if(u.pathname==='/rest/v1/sura_credit_pricing')return ok([{price_per_invoice_rial:100000,currency:'IRR'}]);
- if(u.pathname==='/rest/v1/sura_owner_wallets')return ok([]);
- if(u.pathname==='/rest/v1/sura_taxpayer_wallets')return ok([]);
+ if(u.pathname==='/rest/v1/sura_owner_wallets')return ok([{owner_id:uid,credits:10,updated_at:'2026-11-09T00:00:00Z'}]);
+ if(u.pathname==='/rest/v1/sura_taxpayer_wallets')return ok([{owner_id:uid,local_taxpayer_id:12,credits:5,updated_at:'2026-11-09T00:00:00Z'}]);
+ if(u.pathname==='/rest/v1/sura_taxpayer_profiles')return ok([{owner_id:uid,local_taxpayer_id:12,full_name:'شرکت نمونه',mobile:'09121112233',updated_at:'2026-11-09T00:00:00Z'}]);
  if(u.pathname==='/rest/v1/sura_payment_orders')return ok([{id:'unit',state:'verified',amount_rial:100000}],{'content-range':'0-0/1'});
  if(u.pathname==='/rest/v1/sura_manager_role_audit')return ok([]);
  if(u.pathname==='/rest/v1/sura_manager_price_audit')return ok([]);
@@ -47,6 +48,10 @@ async function call(path,data={},token='valid'){
  assert.equal((await call('users',{page:1,perPage:30})).payload.users[0].email,'client@example.com');
  assert.equal((await call('users',{page:1,perPage:30})).payload.users[0].name,'علی رضایی');
  assert.equal((await call('users',{page:1,perPage:30})).payload.users[0].mobile,'09121234567');
+ const directory=(await call('users-directory',{page:1,perPage:30})).payload.owners[0];
+ assert.equal(directory.name,'علی رضایی');assert.equal(directory.owner_credits,10);
+ assert.equal(directory.taxpayers[0].full_name,'شرکت نمونه');assert.equal(directory.taxpayers[0].mobile,'09121112233');
+ assert.equal(directory.taxpayers[0].credits,5);
  assert.equal((await call('owner-search',{query:'علی'})).payload.matches[0].id,uid);
  assert.equal((await call('owner-search',{query:'client@'})).payload.matches[0].email,'client@example.com');
  assert.equal((await call('owner-search',{query:'x'})).status,400);

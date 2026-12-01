@@ -16,13 +16,49 @@ Deno.serve(async(req)=>{
    if(!who.ok) return respond({error:"unauthorized"},401);
    const current=await who.json();
    const metadata=current.user_metadata&&typeof current.user_metadata==="object"?current.user_metadata:{};
-   if(body.mobile===undefined) return respond({mobile:String(metadata.mobile||metadata.phone||"")});
-   const mobile=String(body.mobile??"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-   if(!/^09\d{9}$/.test(mobile)) return respond({error:"invalid_mobile"},400);
-   const updated=await fetch(root+"/auth/v1/user",{method:"PUT",headers:{...authHeaders,"content-type":"application/json"},body:JSON.stringify({data:{...metadata,mobile}})});
+   if(body.mobile===undefined&&body.fullName===undefined) return respond({mobile:String(metadata.mobile||metadata.phone||""),fullName:String(metadata.full_name||[metadata.first_name,metadata.last_name].filter(Boolean).join(" "))});
+   const next={...metadata};
+   if(body.mobile!==undefined&&String(body.mobile).trim()!=="") {
+     const mobile=String(body.mobile??"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+     if(!/^09\\d{9}$/.test(mobile)) return respond({error:"invalid_mobile"},400);
+     next.mobile=mobile;
+   }
+   if(body.fullName!==undefined) {
+     const fullName=String(body.fullName??"").trim();
+     if(fullName.length<2||fullName.length>200) return respond({error:"invalid_full_name"},400);
+     next.full_name=fullName;
+   }
+   const updated=await fetch(root+"/auth/v1/user",{method:"PUT",headers:{...authHeaders,"content-type":"application/json"},body:JSON.stringify({data:next})});
    if(!updated.ok) return respond({error:"profile_update_failed"},502);
-   return respond({mobile});
+   return respond({mobile:String(next.mobile||""),fullName:String(next.full_name||"")});
  }
+ if(path.endsWith("/v1/taxpayer/profiles/sync")) {
+   const token=String(body.accessToken??"");
+   if(!token) return respond({error:"missing_token"},400);
+   const authHeaders={"apikey":anon,"authorization":"Bearer "+token};
+   const who=await fetch(root+"/auth/v1/user",{headers:authHeaders});
+   if(!who.ok) return respond({error:"unauthorized"},401);
+   const current=await who.json();
+   if(!Array.isArray(body.taxpayers)||body.taxpayers.length>500) return respond({error:"invalid_taxpayer_list"},400);
+   const normalize=(v:string)=>v.replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+   const rows=[];
+   for(const item of body.taxpayers) {
+     if(!item||typeof item!=="object") return respond({error:"invalid_taxpayer_profile"},400);
+     const id=Number(item.localTaxpayerId);
+     const fullName=String(item.fullName??"").trim();
+     const mobile=normalize(String(item.mobile??"")).replace(/[^0-9+]/g,"");
+     if(!Number.isSafeInteger(id)||id<1||fullName.length<1||fullName.length>200||mobile.length>20||(mobile!==""&&!/^[0-9+]{7,20}$/.test(mobile))) return respond({error:"invalid_taxpayer_profile"},400);
+     rows.push({owner_id:current.id,local_taxpayer_id:id,full_name:fullName,mobile,updated_at:new Date().toISOString()});
+   }
+   if(rows.length===0) return respond({synced:0});
+   const saved=await fetch(root+"/rest/v1/sura_taxpayer_profiles?on_conflict=owner_id,local_taxpayer_id",{
+     method:"POST",headers:{...authHeaders,"content-type":"application/json","prefer":"resolution=merge-duplicates,return=minimal"},
+     body:JSON.stringify(rows)
+   });
+   if(!saved.ok) return respond({error:"taxpayer_profile_sync_failed"},502);
+   return respond({synced:rows.length});
+ }
+
  const endpoint=path.endsWith("/v1/auth/registration/start")?"signup":path.endsWith("/v1/auth/login/password")?"token?grant_type=password":path.endsWith("/v1/auth/logout")?"logout":null;
  if(!endpoint) return respond({error:"unsupported_auth_operation"},404);
  if(endpoint==="signup"){

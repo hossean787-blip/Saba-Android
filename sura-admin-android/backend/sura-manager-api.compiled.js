@@ -1,4 +1,4 @@
-// source-sha256:8a4f1a1a107932f366f8646892b19a9b28ef91e389abd9484962de2b246b5c20
+// source-sha256:1be5dcf77631ba35545990c94aae01c402e74af48501c94ba70a6bc805d004ff
 /** SURA Manager API v1. Privileged operations happen ONLY here, never in APK. */
 const BASE = Deno.env.get('SUPABASE_URL') || '';
 const ANON = Deno.env.get('SUPABASE_ANON_KEY') || '';
@@ -131,6 +131,40 @@ async function handler(req) {
         const roles = await rolesMap();
         return send({ page, perPage, users: rows.map((u) => ({ ...u, role: roles.get(u.id) || null })), nextPage: rows.length === perPage ? page + 1 : null });
     }
+    if (end === 'users-directory') {
+        if (!staff)
+            return send({ error: 'insufficient_role' }, 403);
+        const page = body.page ?? 1, perPage = body.perPage ?? 30;
+        if (!validateInt(page, 1, 10000) || !validateInt(perPage, 1, 50))
+            return send({ error: 'invalid_pagination' }, 400);
+        const response = await request(`${BASE}/auth/v1/admin/users?${params({ page, per_page: perPage })}`);
+        if (!response.ok)
+            throw new Error('users_unavailable');
+        const result = await jsonFrom(response);
+        const users = (Array.isArray(result?.users) ? result.users : []).map(safeUser).filter(Boolean);
+        const ids = users.map(u => u.id);
+        if (ids.length === 0)
+            return send({ page, perPage, owners: [], nextPage: null });
+        const [roles, ownerWallets, taxWallets, profiles] = await Promise.all([
+            rolesMap(),
+            rest('sura_owner_wallets', { owner_id: `in.(${ids.join(',')})`, select: 'owner_id,credits,updated_at', limit: 1000 }),
+            rest('sura_taxpayer_wallets', { owner_id: `in.(${ids.join(',')})`, select: 'owner_id,local_taxpayer_id,credits,updated_at', order: 'local_taxpayer_id.asc', limit: 5000 }),
+            rest('sura_taxpayer_profiles', { owner_id: `in.(${ids.join(',')})`, select: 'owner_id,local_taxpayer_id,full_name,mobile,updated_at', order: 'local_taxpayer_id.asc', limit: 5000 })
+        ]);
+        const owners = users.map(u => {
+            const wallet = ownerWallets.rows.find(w => w.owner_id === u.id) || null;
+            const taxRows = taxWallets.rows.filter(t => t.owner_id === u.id);
+            const profileRows = profiles.rows.filter(p => p.owner_id === u.id);
+            const taxpayerIds = Array.from(new Set([...taxRows.map(t => Number(t.local_taxpayer_id)), ...profileRows.map(p => Number(p.local_taxpayer_id))]));
+            const taxpayers = taxpayerIds.map(id => {
+                const t = taxRows.find(x => Number(x.local_taxpayer_id) === id);
+                const p = profileRows.find(x => Number(x.local_taxpayer_id) === id);
+                return { local_taxpayer_id: id, credits: Number(t?.credits || 0), full_name: String(p?.full_name || '').trim(), mobile: String(p?.mobile || '').trim(), updated_at: p?.updated_at || t?.updated_at || null };
+            });
+            return { ...u, role: roles.get(u.id) || null, owner_credits: Number(wallet?.credits || 0), taxpayers };
+        });
+        return send({ page, perPage, owners, nextPage: users.length === perPage ? page + 1 : null });
+    }
     if (end === 'owner-search') {
         if (!admin)
             return send({ error: 'insufficient_role' }, 403);
@@ -166,13 +200,18 @@ async function handler(req) {
         const u = safeUser(await authUser(body.id));
         if (!u)
             return send({ error: 'user_not_found' }, 404);
-        const [roles, owner, tax, orders] = await Promise.all([
+        const [roles, owner, tax, profiles, orders] = await Promise.all([
             rolesMap(),
             rest('sura_owner_wallets', { owner_id: `eq.${body.id}`, select: 'credits,updated_at', limit: 1 }),
             rest('sura_taxpayer_wallets', { owner_id: `eq.${body.id}`, select: 'local_taxpayer_id,credits,updated_at', order: 'local_taxpayer_id.asc', limit: 100 }),
+            rest('sura_taxpayer_profiles', { owner_id: `eq.${body.id}`, select: 'local_taxpayer_id,full_name,mobile,updated_at', order: 'local_taxpayer_id.asc', limit: 100 }),
             rest('sura_payment_orders', { owner_user_id: `eq.${body.id}`, select: 'id,state,amount_rial,credit_units,created_at,verified_at,ref_id', order: 'created_at.desc', limit: 30 })
         ]);
-        return send({ user: { ...u, role: roles.get(u.id) || null }, wallet: owner.rows[0] || null, taxpayers: tax.rows, orders: orders.rows, taxpayers_truncated: tax.rows.length === 100 });
+        const taxpayers = tax.rows.map(t => {
+            const p = profiles.rows.find(x => Number(x.local_taxpayer_id) === Number(t.local_taxpayer_id));
+            return { ...t, full_name: p?.full_name || '', mobile: p?.mobile || '' };
+        });
+        return send({ user: { ...u, role: roles.get(u.id) || null }, wallet: owner.rows[0] || null, taxpayers, orders: orders.rows, taxpayers_truncated: tax.rows.length === 100 });
     }
     if (end === 'orders') {
         const page = body.page ?? 1, perPage = body.perPage ?? 40;

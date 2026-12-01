@@ -81,8 +81,11 @@ jobs:
           apk="sura-admin-android/app/build/outputs/apk/release/app-release.apk"
           test -s "$apk"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk" > sura-admin-android/app/build/manager-release-signature.txt
+          actual_cert="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' sura-admin-android/app/build/manager-release-signature.txt | tr 'A-F' 'a-f')"
+          expected_cert="55a5c9f677f899630bc792330606161560a8dea94b7fe0eabe11d47a013d7b0b"
+          [[ "$actual_cert" == "$expected_cert" ]] || { echo "::error::Manager release signer differs from the previously shipped update certificate."; exit 1; }
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | head -n 1 | tee sura-admin-android/app/build/manager-release-package.txt
-          grep -q "name='ir.sabagostar.suramanager' versionCode='12' versionName='1.1.9'" sura-admin-android/app/build/manager-release-package.txt
+          grep -q "name='ir.sabagostar.suramanager' versionCode='13' versionName='1.2.0'" sura-admin-android/app/build/manager-release-package.txt
           unzip -t "$apk" >/dev/null
           sha256sum "$apk" > sura-admin-android/app/build/manager-release-sha256.txt
       - name: Upload signed independent admin APK
