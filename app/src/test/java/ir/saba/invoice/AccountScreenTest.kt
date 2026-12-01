@@ -61,19 +61,20 @@ class AccountScreenTest {
     }
 
     @Test fun mobileNumberIsSavedToAuthenticatedProfileWithoutOtp() {
+        var savedName = ""
         var savedMobile = ""
         compose.setContent { MaterialTheme {
             AccountScreen(
                 "11111111-1111-4111-8111-111111111111", 0, 0, false,
                 "مالک آزمایشی", "owner@example.com", {}, {},
-                onSaveMobile = { savedMobile = it }
+                onSaveProfile = { name, mobile -> savedName = name; savedMobile = mobile }
             )
         } }
         compose.onNodeWithTag("personalInfo").performScrollTo().performClick()
         compose.onNodeWithTag("profileMobileInput").performTextInput("09121234567")
         compose.onNodeWithTag("profileSaveMobile").performClick()
         compose.waitForIdle()
-        compose.runOnIdle { assertEquals("09121234567", savedMobile) }
+        compose.runOnIdle { assertEquals("مالک آزمایشی", savedName); assertEquals("09121234567", savedMobile) }
     }
 
     @Test fun applicationSettingsRemainAccessibleAsSeparateScreen() {
