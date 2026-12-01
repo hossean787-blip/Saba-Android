@@ -455,6 +455,20 @@ class MainActivity : ComponentActivity() {
         }
         suspend fun refresh() {
             val rows = db.companyDao().all().filter { it.purchaserId == account.ownerId }
+            // Keep the admin directory current using authenticated, owner-scoped upserts.
+            runCatching {
+                val profiles = rows.map { company ->
+                    val details = db.moadianDetailsDao().byCompany(company.id)
+                    ir.saba.invoice.auth.TaxpayerDirectoryProfile(
+                        localTaxpayerId = company.id,
+                        fullName = company.name,
+                        mobile = details?.mobile?.takeIf { it.isNotBlank() } ?: company.phone
+                    )
+                }
+                ir.saba.invoice.auth.AuthGatewayClient(
+                    "https://fiiitzfbdjzpmepzjsjw.supabase.co/functions/v1/saba-auth-gateway"
+                ).syncTaxpayerProfiles(accessToken, profiles)
+            }
             companies = rows
             inactiveCompanyIds = db.moadianDetailsDao().all().filter { it.inactive }.map { it.companyId }.toSet()
             val activeRows = rows.filter { it.id !in inactiveCompanyIds }
@@ -850,11 +864,11 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onLogout = { confirmLogout = true },
                                 onExcelAction = { action, target -> handleExcelAction(action, target) },
-                                onSaveMobile = { mobile ->
+                                onSaveProfile = { fullName, mobile ->
                                     ir.saba.invoice.auth.AuthGatewayClient(
                                         "https://fiiitzfbdjzpmepzjsjw.supabase.co/functions/v1/saba-auth-gateway"
-                                    ).updateMobile(accessToken, mobile)
-                                    notify("شماره موبایل در حساب شما ثبت شد.")
+                                    ).updateOwnerProfile(accessToken, fullName, mobile)
+                                    notify("نام و اطلاعات تماس مالک در حساب سرور ثبت شد.")
                                 }
                             )
                             }
