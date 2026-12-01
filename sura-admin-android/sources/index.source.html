@@ -857,6 +857,7 @@ let JWT_EXP = 0;
 let CURRENT_EMAIL = '';
 let renderSerial = 0;
 let currentPage = 'dashboard';
+let ownerDirectoryPage = 1;
 let currentData = {};
 let ADMIN_ROLE = 'viewer';
 const ROLE_LABELS = { admin: 'مدیر ارشد', editor: 'ویرایشگر', viewer: 'ناظر' };
@@ -1248,7 +1249,7 @@ async function renderDashboard(c) {
 
 // ── Users ────────────────────────────────────────────────
 async function renderUsers(c) {
-  const d=await managerFetch('users-directory',{page:1,perPage:30});
+  const d=await managerFetch('users-directory',{page:ownerDirectoryPage,perPage:30});
   const owners=d.owners||[];
   const isAdmin=CAN.adjustWallet(),canTransfer=CAN.transferCredit();
   c.innerHTML=`
@@ -1256,8 +1257,7 @@ async function renderUsers(c) {
    <p>اعتبار هر مالک و مودیان زیرمجموعه او؛ اطلاعات شناسایی فقط در جزئیات لازم و بدون نمایش شناسه‌ها.</p></div>
   <div class="filters"><input class="search-input" id="owner-directory-search" placeholder="جست‌وجوی نام مالک یا مودی" aria-label="جست‌وجوی نام مالک یا مودی" oninput="filterOwnerTable(this.value)"></div>
   <div class="empty-note">در این فهرست فقط نام و مانده اعتبار نمایش داده می‌شود. هیچ شناسه مالک یا مودی در صفحه نشان داده نمی‌شود.</div>
-  ${d.nextPage?'<div class="empty-note">نمایش ۳۰ حساب نخست؛ برای مشاهده سایر کاربران از جست‌وجوی بانک اطلاعات استفاده کنید.</div>':''}
-  ${owners.map(u=>{
+    ${owners.map(u=>{
     const taxpayers=u.taxpayers||[];
     const ownerName=managerDisplayName(u);
     const q=(ownerName+' '+(u.email||'')+' '+(u.mobile||'')+' '+taxpayers.map(t=>t.full_name||'').join(' ')).toLowerCase();
@@ -1277,8 +1277,11 @@ async function renderUsers(c) {
       </tbody></table></div>
       ${isAdmin?`<div class="panel-actions"><button class="action-btn" onclick="openAdjustModal('${html(u.id)}',${Number(u.owner_credits)},null)">اصلاح شارژ مالک</button></div>`:''}
     </section>`;
-  }).join('')||'<div class="empty-note">کاربری برای نمایش وجود ندارد.</div>'}`;
+  }).join('')||'<div class="empty-note">کاربری برای نمایش وجود ندارد.</div>'}
+  <div class="panel-actions"><button class="action-btn" ${ownerDirectoryPage===1?'disabled':''} onclick="setOwnerDirectoryPage(${ownerDirectoryPage-1})">قبلی</button><span>صفحه ${fmtNum(ownerDirectoryPage)}</span><button class="action-btn" ${!d.nextPage?'disabled':''} onclick="setOwnerDirectoryPage(${ownerDirectoryPage+1})">بعدی</button></div>`;
 }
+function setOwnerDirectoryPage(page){ownerDirectoryPage=Math.max(1,Number(page)||1);showPage('users');}
+
 
 
 function filterOwnerTable(q) {
