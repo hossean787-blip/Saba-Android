@@ -36,6 +36,14 @@ jobs:
           test -x "$SDK/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-35" "build-tools;35.0.0"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build manager WebView assets and compiled API from source
+        run: |
+          npm --prefix sura-admin-android install --ignore-scripts --no-audit --no-fund
+          npm --prefix sura-admin-android run web:build
+          node sura-admin-android/tools/build-manager-api.cjs
       - name: Validate Android source and report builder
         run: |
           python3 sura-admin-android/tests/static_guard.py
