@@ -46,6 +46,7 @@ def handler(route):
   manager={
    'summary':{'summary':{'verified_revenue_rial':'200000','verified_orders':1,'requested_orders':2,'failed_orders':0,'credits_sold':'2','owner_wallets':1,'taxpayer_wallets':1,'promo_remaining':'2','promo_redemptions':1,'taxpayer_credit_balance':'3','paid_invoice_uses':1}},
    'users':{'users':[{'id':owner,'email':'customer@example.com','verified':True,'created_at':'2026-11-08T10:00:00Z','last_sign_in_at':'2026-11-09T10:00:00Z','role':None}], 'page':1,'nextPage':None},
+   'users-directory':{'owners':[{'id':owner,'name':'علی رضایی','email':'customer@example.com','mobile':'09121234567','verified':True,'role':None,'owner_credits':10,'taxpayers':[{'local_taxpayer_id':2,'credits':3,'full_name':'شرکت نمونه','mobile':'09121112233'}]}],'page':1,'perPage':30,'nextPage':None},
    'user':{'user':{'id':owner,'email':'customer@example.com','verified':True,'created_at':'2026-11-08T10:00:00Z','role':None},'wallet':{'credits':10},'taxpayers':[{'local_taxpayer_id':2,'credits':3}],'orders':TABLES['sura_payment_orders']},
    'role-list':{'roles':[{'user_id':actor,'email':'admin@test.example','role':'admin','updated_at':'2026-11-08T10:00:00Z'}],'history':[]},
    'role-assign':{'status':'applied','receipt':'receipt-role-1'},
@@ -110,10 +111,11 @@ with sync_playwright() as p:
  page.locator('#theme-toggle').click()
  assert page.get_by_text('۲۰۰٬۰۰۰',exact=False).count()>0
  page.evaluate("showPage('directory')")
- page.get_by_text('customer@example.com').wait_for()
- page.get_by_role('button',name='جزئیات حساب').click()
- page.get_by_text('اعتبار مؤدیان').last.wait_for()
- page.locator('#modal-overlay').locator('.modal-close').click()
+ page.get_by_text('اطلاعات مالک‌های حساب').wait_for()
+ page.get_by_text('علی رضایی').first.wait_for()
+ page.get_by_text('شرکت نمونه').wait_for()
+ page.get_by_text('09121112233').wait_for()
+ assert owner not in page.locator('#content').inner_text()
  page.evaluate("showPage('roles')")
  page.get_by_text('مدیران و سطح دسترسی').wait_for()
  page.get_by_role('button',name='تغییر نقش').click()
@@ -131,17 +133,18 @@ with sync_playwright() as p:
  page.evaluate("showPage('payments')")
  page.get_by_text('دفتر پرداخت‌ها').wait_for()
  page.evaluate("showPage('users')")
- page.get_by_text('کیف‌پول کاربران').wait_for()
- page.get_by_role('button',name='اصلاح').first.click()
+ page.get_by_text('کاربران و مودیان').wait_for()
+ page.get_by_text('شرکت نمونه').wait_for()
+ page.get_by_role('button',name='اصلاح شارژ').first.click()
  page.locator('#adj-new').fill('12')
  page.locator('#adj-reason').fill('اصلاح حساب نمونه')
  page.get_by_role('button',name='ثبت اصلاح').click()
- page.get_by_text('کیف‌پول کاربران').wait_for()
+ page.get_by_text('کاربران و مودیان').wait_for()
  assert any(x[0]=='adjust' and x[1].get('balance')==12 for x in requests)
  page.locator('#modal-overlay').wait_for(state='hidden')
  page.evaluate("showPage('users')")
- page.get_by_role('button',name='انتقال').first.click()
- page.locator('#m-taxpayer').fill('2');page.locator('#m-amount').fill('2')
+ page.get_by_role('button',name='انتقال شارژ').first.click()
+ page.locator('#m-amount').fill('2')
  page.get_by_role('button',name='تأیید انتقال').click()
  assert any(x[0]=='rpc' for x in requests)
  page.locator('#modal-overlay').wait_for(state='hidden')
