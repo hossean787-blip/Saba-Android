@@ -1298,17 +1298,7 @@ function openTransferNamedModal(uid,taxpayer,balance,name) {
     <div class="empty-note">موجودی مالک: ${fmtNum(balance)} واحد؛ انتقال فقط از اعتبار همین مالک انجام می‌شود.</div>
     <input type="hidden" id="m-taxpayer" value="${Number(taxpayer)}">
     <div class="field-row"><label>تعداد اعتبار برای انتقال</label><input type="number" id="m-amount" min="1" max="${Number(balance)}" step="1"></div>`,
-    `<button class="btn btn-ghost" onclick="closeModal()">انصراف</button><button class="btn btn-accent" onclick="doTransfer('${uid}')">تأیید انتقال</button>`
-  );
-  document.getElementById('modal').dataset.request=newUUID();
-}
-function openTransferModal(uid, bal) {
-  if (!CAN.transferCredit()) return toast('دسترسی کافی ندارید','error');
-  openModal('انتقال اعتبار به مؤدی', `
-    <div class="empty-note">موجودی مالک: ${fmtNum(bal)} واحد. انتقال فقط از موجودی مالک به مؤدی همین مالک است.</div>
-    <div class="field-row"><label>شناسه عددی مؤدی</label><input type="number" id="m-taxpayer" min="1" step="1"></div>
-    <div class="field-row"><label>تعداد اعتبار</label><input type="number" id="m-amount" min="1" max="${bal}" step="1"></div>`,
-    `<button class="btn btn-ghost" onclick="closeModal()">انصراف</button><button id="modal-submit" class="btn btn-accent" onclick="doTransfer('${uid}')">تأیید انتقال</button>`
+    `<button class="btn btn-ghost" onclick="closeModal()">انصراف</button><button class="btn btn-accent" onclick="doTransfer('${uid}',${safeJSString(name)})">تأیید انتقال</button>`
   );
   document.getElementById('modal').dataset.request=newUUID();
 }
@@ -1318,10 +1308,10 @@ async function submitBusy(task) {
   if(b) b.disabled=true;
   try {await task();} finally{if(b)b.disabled=false;}
 }
-async function doTransfer(owner) {return submitBusy(async()=>{
+async function doTransfer(owner, taxpayerName='مودی') {return submitBusy(async()=>{
   const t=Number(document.getElementById('m-taxpayer').value), c=Number(document.getElementById('m-amount').value);
-  if(!Number.isSafeInteger(t)||t<1||!Number.isSafeInteger(c)||c<1) return toast('شناسه و اعتبار باید عدد صحیح مثبت باشند.','error');
-  if(!confirm('انتقال '+fmtNum(c)+' واحد اعتبار به مؤدی '+fmtNum(t)+' انجام شود؟'))return;
+  if(!Number.isSafeInteger(t)||t<1||!Number.isSafeInteger(c)||c<1) return toast('اطلاعات انتقال معتبر نیست.','error');
+  if(!confirm('انتقال '+fmtNum(c)+' واحد اعتبار به «'+String(taxpayerName||'مودی')+'» انجام شود؟'))return;
   try {const r=await sbRpc('sura_transfer_owner_credit',{p_owner:owner,p_taxpayer:t,p_credits:c,p_request:document.getElementById('modal').dataset.request});
     if(r?.error)throw new Error(r.error); toast('انتقال ثبت شد. شماره پیگیری: '+r.receipt,'success');closeModal();showPage('users');
   }catch(e){toast('انتقال ناموفق: '+parseError(e),'error');}
