@@ -46,7 +46,7 @@ assert 'نام و نام خانوادگی مالک' in manager_source and 'شم�
 assert 'اطلاعات مودیان موجود' in manager_source and 'بانک اطلاعات' in source_html
 assert 'users-directory' in manager_source and 'users-directory' in source_html
 assert 'CUSTOMER ACCOUNTS' in source_html and 'شارژ مالک' in source_html
-mobile_nav = re.search(r'<nav class="mobile-bottom-nav"[^>]*>([\\s\\S]*?)</nav>', source_html)
+mobile_nav = re.search(r'<nav class="mobile-bottom-nav"[^>]*>([\s\S]*?)</nav>', source_html)
 assert mobile_nav and len(re.findall(r'class="mobile-tab"', mobile_nav.group(1))) == 7
 assert mobile_nav.group(1).index('data-page="users"') < mobile_nav.group(1).index('data-page="directory"')
 assert 'data-min-role="staff" data-page="users"' in source_html
