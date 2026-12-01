@@ -42,8 +42,10 @@ assert 'openSelectedGift' in manager and 'saveSelectedGift' in manager
 assert 'owner-search' in (ROOT/'backend/sura-manager-api.ts').read_text(encoding='utf8')
 assert 'user_metadata' in (ROOT/'backend/sura-manager-api.ts').read_text(encoding='utf8')
 assert 'searchGiftOwners' in manager_source and 'searchGiftOwners' in manager
-assert 'نام و نام خانوادگی' in manager_source and 'ایمیل مالک' in manager_source and 'شماره موبایل' in manager_source
-assert 'بانک اطلاعات کاربران' in manager_source and 'بانک اطلاعات' in source_html
+assert 'نام و نام خانوادگی مالک' in manager_source and 'شماره تلفن' in manager_source
+assert 'اطلاعات مودیان موجود' in manager_source and 'بانک اطلاعات' in source_html
+assert 'users-directory' in manager_source and 'users-directory' in source_html
+assert 'CUSTOMER ACCOUNTS' in source_html and 'شارژ مالک' in source_html
 assert "meta.mobile||meta.phone" in (ROOT/'backend/sura-manager-api.ts').read_text(encoding='utf8')
 assert '--sura-system-bottom-inset' in source_html and '--sura-system-bottom-inset' in html
 assert 'applySystemBottomInset' in java and 'view.setPadding(bar.left, bar.top, bar.right, 0)' in java
