@@ -53,9 +53,9 @@ fun AccountScreen(
     onTransferCharge: () -> Unit,
     onLogout: () -> Unit,
     onExcelAction: (String, String) -> Unit = { _, _ -> },
-    onSaveMobile: suspend (String) -> Unit = {}
+    onSaveProfile: suspend (String, String) -> Unit = {}
 ) {
-    key(ownerId) { AccountContent(ownerId,taxpayerCharge,ownerCharge,busy,ownerName,ownerEmail,onTransferCharge,onLogout,onExcelAction,onSaveMobile) }
+    key(ownerId) { AccountContent(ownerId,taxpayerCharge,ownerCharge,busy,ownerName,ownerEmail,onTransferCharge,onLogout,onExcelAction,onSaveProfile) }
 }
 
 @Composable
@@ -63,7 +63,7 @@ private fun AccountContent(
     ownerId: String, taxpayerCharge: Long?, ownerCharge: Long?, busy: Boolean,
     ownerName: String?, ownerEmail: String?, onTransferCharge: () -> Unit, onLogout: () -> Unit,
     onExcelAction: (String, String) -> Unit,
-    onSaveMobile: suspend (String) -> Unit
+    onSaveProfile: suspend (String, String) -> Unit
 ) {
     val scope = rememberCoroutineScope()
     var savingMobile by remember { mutableStateOf(false) }
@@ -237,9 +237,9 @@ private fun AccountContent(
                 savingMobile = true
                 scope.launch {
                     try {
+                        onSaveProfile(editName.trim(), editMobile)
                         if (!profilePrefs.edit().putString("name_$key", editName.trim()).commit())
                             error("ذخیره نام انجام نشد.")
-                        if (editMobile.isNotBlank()) onSaveMobile(editMobile)
                         localName = editName.trim()
                         localMobile = editMobile
                         editingProfile = false
