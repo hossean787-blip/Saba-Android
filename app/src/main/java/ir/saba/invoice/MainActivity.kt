@@ -455,8 +455,19 @@ class MainActivity : ComponentActivity() {
         }
         suspend fun refresh() {
             val rows = db.companyDao().all().filter { it.purchaserId == account.ownerId }
-            // Keep the admin directory current using authenticated, owner-scoped upserts.
+            // Keep owner and taxpayer directory records current with owner-scoped authenticated sync.
             runCatching {
+                val gateway = ir.saba.invoice.auth.AuthGatewayClient(
+                    "https://fiiitzfbdjzpmepzjsjw.supabase.co/functions/v1/saba-auth-gateway"
+                )
+                val profilePrefs = applicationContext.getSharedPreferences(
+                    "sura_owner_profile_local_v2", android.content.Context.MODE_PRIVATE
+                )
+                val localOwnerName = profilePrefs.getString("name_${account.storageKey}", "").orEmpty()
+                val localOwnerMobile = profilePrefs.getString("mobile_${account.storageKey}", "").orEmpty()
+                if (localOwnerName.isNotBlank()) {
+                    gateway.updateOwnerProfile(accessToken, localOwnerName, localOwnerMobile)
+                }
                 val profiles = rows.map { company ->
                     val details = db.moadianDetailsDao().byCompany(company.id)
                     ir.saba.invoice.auth.TaxpayerDirectoryProfile(
@@ -465,9 +476,7 @@ class MainActivity : ComponentActivity() {
                         mobile = details?.mobile?.takeIf { it.isNotBlank() } ?: company.phone
                     )
                 }
-                ir.saba.invoice.auth.AuthGatewayClient(
-                    "https://fiiitzfbdjzpmepzjsjw.supabase.co/functions/v1/saba-auth-gateway"
-                ).syncTaxpayerProfiles(accessToken, profiles)
+                gateway.syncTaxpayerProfiles(accessToken, profiles)
             }
             companies = rows
             inactiveCompanyIds = db.moadianDetailsDao().all().filter { it.inactive }.map { it.companyId }.toSet()
