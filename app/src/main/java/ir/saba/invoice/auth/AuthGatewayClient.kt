@@ -3,6 +3,7 @@ package ir.saba.invoice.auth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -106,6 +107,33 @@ class AuthGatewayClient(
         return response.getString("mobile")
     }
 
+    suspend fun updateOwnerProfile(accessToken: String, fullName: String, mobile: String): String {
+        require(accessToken.isNotBlank())
+        require(fullName.trim().length in 2..200)
+        val normalized = RegistrationValidator.normalizeDigits(mobile).filter(Char::isDigit)
+        if (normalized.isNotBlank()) require(Regex("09[0-9]{9}").matches(normalized))
+        val body = JSONObject().put("accessToken", accessToken).put("fullName", fullName.trim())
+        if (normalized.isNotBlank()) body.put("mobile", normalized)
+        return post("/v1/profile/mobile", body).optString("fullName", fullName.trim())
+    }
+
+    suspend fun syncTaxpayerProfiles(accessToken: String, profiles: List<TaxpayerDirectoryProfile>) {
+        require(accessToken.isNotBlank())
+        profiles.chunked(200).forEach { batch ->
+            val rows = JSONArray()
+            batch.forEach { item ->
+                require(item.localTaxpayerId > 0 && item.fullName.isNotBlank())
+                rows.put(JSONObject()
+                    .put("localTaxpayerId", item.localTaxpayerId)
+                    .put("fullName", item.fullName.trim())
+                    .put("mobile", RegistrationValidator.normalizeDigits(item.mobile)))
+            }
+            post("/v1/taxpayer/profiles/sync", JSONObject()
+                .put("accessToken", accessToken)
+                .put("taxpayers", rows))
+        }
+    }
+
     override suspend fun logout(accessToken: String) {
         require(accessToken.isNotBlank())
         post("/v1/auth/logout", JSONObject().put("accessToken", accessToken))
@@ -156,3 +184,6 @@ class AuthGatewayException(val httpStatus: Int, val isRegistration: Boolean = fa
         else -> "ارتباط با سرویس احراز هویت ناموفق بود."
     }
 )
+
+/** Display-only directory fields; never includes tax credentials or national IDs. */
+data class TaxpayerDirectoryProfile(val localTaxpayerId: Long, val fullName: String, val mobile: String)
