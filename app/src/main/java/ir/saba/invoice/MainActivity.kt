@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Info
@@ -61,7 +60,7 @@ import ir.saba.moadian.SubmissionPreparation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-private enum class Page { DASHBOARD, IDENTIFIERS, EVENTS, COMPANIES, TAX_KEYS, TAX_CONNECTION, OFFICIAL_SUBMISSION, LEGACY_RECOVERY, CUSTOMERS, INVOICES, QUOTA, CREDIT_PURCHASE, SIMULATION, SETTINGS, APP_SETTINGS, BACKUP, RESTORE, SUPPORT, CONTACT, PRIVACY, TERMS, ABOUT }
+private enum class Page { DASHBOARD, IDENTIFIERS, EVENTS, COMPANIES, TAX_KEYS, TAX_CONNECTION, OFFICIAL_SUBMISSION, LEGACY_RECOVERY, CUSTOMERS, INVOICES, QUOTA, SIMULATION, SETTINGS, APP_SETTINGS, BACKUP, RESTORE, SUPPORT, CONTACT, PRIVACY, TERMS, ABOUT }
 private data class CompanyData(
     val companyId: Long,
     val customers: List<Customer>,
@@ -816,7 +815,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                             Page.INVOICES -> if (current != null) key(current.companyId) {
-                                InvoiceScreen(db, account.ownerId, current.companyId, current.customers, current.invoices, onChanged = { refresh() }, onNotice = ::notify, onEditorActive = { editing = it }, availableCharge = 0, accessToken = accessToken, onNeedCharge = { page = Page.CREDIT_PURCHASE }, newInvoiceRequest = newInvoiceRequest, onNewInvoiceRequestHandled = { newInvoiceRequest = 0 }, onOpenOfficialSubmission = { page = Page.OFFICIAL_SUBMISSION }, openEventInvoiceId = openEventInvoiceId,
+                                InvoiceScreen(db, account.ownerId, current.companyId, current.customers, current.invoices, onChanged = { refresh() }, onNotice = ::notify, onEditorActive = { editing = it }, availableCharge = 0, accessToken = accessToken, onNeedCharge = { page = Page.QUOTA }, newInvoiceRequest = newInvoiceRequest, onNewInvoiceRequestHandled = { newInvoiceRequest = 0 }, onOpenOfficialSubmission = { page = Page.OFFICIAL_SUBMISSION }, openEventInvoiceId = openEventInvoiceId,
                                     onEventInvoiceHandled = { openEventInvoiceId = null }, onBackToEvents = { page = Page.EVENTS },
                                     openDraftsRequested=openDraftsRequested,onDraftsRequestHandled={openDraftsRequested=false},
                                      copyEventInvoiceId=copyEventInvoiceId,onCopyEventHandled={copyEventInvoiceId=null},eventQuickAction=eventQuickAction)
@@ -830,7 +829,7 @@ class MainActivity : ComponentActivity() {
                                     taxpayerId = current.companyId,
                                     accessToken = accessToken,
                                     onBack = { page = Page.DASHBOARD },
-                                    onPurchase = { page = Page.CREDIT_PURCHASE }
+                                    onPurchase = {}
                                 )
                             } else CompanyPlaceholder(loading)
                             Page.SIMULATION -> if (current != null) LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
