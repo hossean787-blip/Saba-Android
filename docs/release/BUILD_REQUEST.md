@@ -16,3 +16,8 @@ Rebuild requested on 2026-11-29: build the current main revision including Persi
 
 
 Rebuild requested on 2026-11-29 after successful CI: include the Persian invoice error mapping, safe retry/inquiry behavior, editable rejected invoice flow, and automatic editable payment-date synchronization from issue date. Preserve version 0.148.0, package ir.saba.invoice, signing identity, and all release verification gates. Build and upload only the verified signed APK artifact; do not publish to any store or perform live tax submissions/payments.
+
+
+## Release request — owner contact and manager directory
+
+Build SURA 0.151.0 (versionCode 151; applicationId ir.saba.invoice) with mandatory owner mobile number in account registration. Validate Iranian mobile format, persist the number in Supabase Auth user_metadata at signup, and expose it to the manager's authenticated database directory. The manager database directory must show taxpayer full name and phone alongside owner name; its API must read owner-scoped taxpayer profiles. Run registration validation, gateway payload, Compose registration tests, manager directory regression tests, JVM tests and lint. Preserve package IDs and established signing certificates; build and verify signed Release APKs only. No debug signing, store publication, payments or tax submission.

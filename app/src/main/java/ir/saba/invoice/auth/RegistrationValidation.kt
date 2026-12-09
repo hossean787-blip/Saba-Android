@@ -51,6 +51,7 @@ object RegistrationValidator {
         if(!input.acceptedTerms || input.legalVersion!=SuraLegal.VERSION) add("legalConsent")
         if (input.firstName.trim().length !in 1..100) add("firstName")
         if (input.lastName.trim().length !in 1..100) add("lastName")
+        if (!validMobile(input.mobile)) add("mobile")
         if (!validEmail(input.email)) add("email")
         if (input.password.length !in 8..128 || input.password.isBlank()) add("password")
         if (input.password != input.passwordConfirmation) add("passwordConfirmation")

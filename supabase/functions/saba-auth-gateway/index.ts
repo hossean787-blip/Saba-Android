@@ -20,7 +20,7 @@ Deno.serve(async(req)=>{
    const next={...metadata};
    if(body.mobile!==undefined&&String(body.mobile).trim()!=="") {
      const mobile=String(body.mobile??"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-     if(!/^09\\d{9}$/.test(mobile)) return respond({error:"invalid_mobile"},400);
+     if(!/^09[0-9]{9}$/.test(mobile)) return respond({error:"invalid_mobile"},400);
      next.mobile=mobile;
    }
    if(body.fullName!==undefined) {
@@ -65,8 +65,9 @@ Deno.serve(async(req)=>{
    if(body.acceptedTerms!==true||body.legalVersion!=="2026-11-25.1") return respond({error:"legal_consent_required"},422);
    const email=String(body.email??"").trim().toLowerCase();
    const password=String(body.password??"");
-   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||password.length<8) return respond({error:"invalid_input"},400);
-   const upstream=await fetch(root+"/auth/v1/signup",{method:"POST",headers:{"apikey":anon,"content-type":"application/json"},body:JSON.stringify({email,password,data:{first_name:String(body.firstName??"").slice(0,100),last_name:String(body.lastName??"").slice(0,100),sura_legal_accepted:true,sura_legal_version:"2026-11-25.1"}})});
+   const mobile=String(body.mobile??"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||password.length<8||!/^09[0-9]{9}$/.test(mobile)) return respond({error:"invalid_input"},400);
+   const upstream=await fetch(root+"/auth/v1/signup",{method:"POST",headers:{"apikey":anon,"content-type":"application/json"},body:JSON.stringify({email,password,data:{first_name:String(body.firstName??"").slice(0,100),last_name:String(body.lastName??"").slice(0,100),mobile,sura_legal_accepted:true,sura_legal_version:"2026-11-25.1"}})});
    if(!upstream.ok){
      const err=await upstream.json().catch(()=>({}));
      const code=err.error_code??err.code;

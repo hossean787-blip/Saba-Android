@@ -38,6 +38,7 @@ class AuthGatewayClient(
         val body = JSONObject()
             .put("firstName", input.firstName.trim())
             .put("lastName", input.lastName.trim())
+            .put("mobile", RegistrationValidator.normalizeDigits(input.mobile))
             .put("email", input.email.trim())
             .put("password", input.password)
             .put("acceptedTerms", input.acceptedTerms)
