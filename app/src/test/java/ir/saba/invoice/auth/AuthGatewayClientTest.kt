@@ -73,6 +73,21 @@ class AuthGatewayClientTest {
         assertTrue(c.closed)
     }
 
+    @Test fun taxpayerDirectorySyncPublishesOnlyDisplayNameAndPhone() = runBlocking {
+        val c = Connection("""{"synced":1}""")
+        client(c).syncTaxpayerProfiles("access", listOf(
+            TaxpayerDirectoryProfile(12, "شرکت نمونه", "۰۹۱۲۱۲۳۴۵۶۷")
+        ))
+        val body = JSONObject(c.sent.toString("UTF-8"))
+        assertEquals("access", body.getString("accessToken"))
+        val row = body.getJSONArray("taxpayers").getJSONObject(0)
+        assertEquals(12L, row.getLong("localTaxpayerId"))
+        assertEquals("شرکت نمونه", row.getString("fullName"))
+        assertEquals("09121234567", row.getString("mobile"))
+        assertEquals(3, row.length())
+        assertTrue(c.closed)
+    }
+
     @Test fun logoutUsesAccessTokenInsteadOfRefreshToken() = runBlocking {
         val c = Connection("""{"success":true}""")
         client(c).logout("access")
