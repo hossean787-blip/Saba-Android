@@ -34,6 +34,23 @@ class SuraErrorsTest {
     assertFalse(text.contains("GET_TOKEN"))
     assertFalse(text.contains("NET-TIMEOUT"))
  }
+
+ @Test fun pendingInquiryIsExplainedWithoutProtocolState(){
+    val message=SuraErrors.display("status=IN_PROGRESS | packetType=INVOICE.V01")
+    assertTrue(message.contains("نتیجه نهایی هنوز دریافت نشده"))
+    assertTrue(message.contains("استعلام کنید"))
+    assertFalse(message.contains("IN_PROGRESS"))
+    assertFalse(message.contains("packetType"))
+    assertFalse(message.contains("INVOICE.V01"))
+ }
+ @Test fun vagueLogicalErrorIsSafeAndActionable(){
+    val message=SuraErrors.display("خطای منطقی دریافت نشد؛ packetType=INVOICE.V01")
+    assertTrue(message.contains("علت دقیق خطا"))
+    assertTrue(message.contains("مجدداً ارسال نکنید"))
+    assertFalse(message.contains("packetType"))
+    assertFalse(message.contains("INVOICE.V01"))
+ }
+
  @Test fun cancellationPropagates(){
     try{SuraErrors.describe(kotlinx.coroutines.CancellationException(),"fallback");fail("cancel swallowed")}catch(_:kotlinx.coroutines.CancellationException){}
  }
