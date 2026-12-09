@@ -829,7 +829,6 @@ class MainActivity : ComponentActivity() {
                                     taxpayerId = current.companyId,
                                     accessToken = accessToken,
                                     onBack = { page = Page.DASHBOARD },
-                                    onPurchase = {}
                                 )
                             } else CompanyPlaceholder(loading)
                             Page.SIMULATION -> if (current != null) LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
