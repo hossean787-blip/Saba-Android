@@ -65,7 +65,7 @@ fun RegistrationScreen(
     }
     val requiredKeys = listOf("firstName", "lastName", "mobile", "email", "password", "passwordConfirmation")
     LaunchedEffect(currentValue, revealed, allErrors, submitting) {
-        if (!submitting && revealed < 5 && requiredKeys.take(revealed).none { it in allErrors }) {
+        if (!submitting && revealed < 6 && requiredKeys.take(revealed).none { it in allErrors }) {
             delay(1000)
             revealed += 1
         }
