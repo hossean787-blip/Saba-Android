@@ -29,7 +29,7 @@ class OwnerAuthViewModelTest {
             if (fail) throw java.io.IOException("sensitive upstream failure")
         }
     }
-    private fun form() = RegistrationInput("Ali", "Ahmadi", "", "", "owner@example.com", "password123", "password123", true, SuraLegal.VERSION)
+    private fun form() = RegistrationInput("Ali", "Ahmadi", "", "09121234567", "owner@example.com", "password123", "password123", true, SuraLegal.VERSION)
 
     @Test fun loginPublishesSessionOnlyAfterSuccess() = runTest(dispatcher) {
         val model = OwnerAuthViewModel(Fake())
