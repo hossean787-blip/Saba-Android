@@ -111,7 +111,7 @@ internal object SuraErrors {
 
         // Inquiry protocol states are not user-facing error messages.
         val protocol = value.uppercase(java.util.Locale.ROOT)
-        if ("IN_PROGRESS" in protocol || "PENDING" in protocol && "packetType" in protocol) {
+        if ("IN_PROGRESS" in protocol || "PENDING" in protocol && "PACKETTYPE" in protocol) {
             return "درخواست صورتحساب در سامانه ثبت شده و نتیجه نهایی هنوز دریافت نشده است. برای جلوگیری از ارسال تکراری، فقط وضعیت همین درخواست را استعلام کنید."
         }
         if ("خطای منطقی دریافت نشد" in value || "LOGICAL ERROR NOT RECEIVED" in protocol) {
