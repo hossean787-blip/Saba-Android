@@ -14,3 +14,7 @@ Final rebuild trigger: includes all mobile profile lookup and directory QA chang
 
 ## Authorized owner/taxpayer directory release — 2026-12-01
 Build signed SURA Manager 1.2.0 / versionCode 13 from main. Regenerate WebView assets and compiled manager API from sources. Run static guards, backend route and manager directory tests, assemble signed Release APK, run lint, and verify package ID, version code/name, APK archive integrity, signature and certificate fingerprint. Upload APK, signature report, package metadata and SHA-256 checksum as a GitHub Actions artifact. Do not change package ID or signing credentials, publish to an app store, or grant credits. If any gate or signing prerequisite fails, report the exact failure and never substitute a debug key.
+
+
+## Authorized seven-tab manager directory release — 2026-12-09
+Build signed SURA Manager 1.2.0 / versionCode 13 from main. Regenerate WebView assets and compiled manager API from canonical sources. Verify the first two bottom tabs are «کاربران» and «بانک اطلاعات»; users view shows owner and nested taxpayer names with credit balances and never renders technical IDs; database view shows owner and taxpayer names with phone numbers. Run static guards, backend route tests, manager support/report/filter/gift/directory tests, assemble signed Release APK, lint, and verify package ID, version, APK integrity and established signing certificate. Upload APK and verification evidence as an Actions artifact. No store publication or credit changes.
