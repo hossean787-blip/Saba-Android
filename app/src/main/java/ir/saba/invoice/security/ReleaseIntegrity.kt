@@ -11,7 +11,7 @@ import java.security.MessageDigest
  * The public certificate pin matches the established signed APK workflow.
  */
 internal object ReleaseIntegrity {
-    internal const val OFFICIAL_PACKAGE = "ir.saba.invoice"
+    internal val OFFICIAL_PACKAGE: String = if (ir.saba.invoice.BuildConfig.SORA_SINGLE_TAXPAYER) "ir.saba.invoice.single" else "ir.saba.invoice"
     internal const val OFFICIAL_SHA256 = "55a5c9f677f899630bc792330606161560a8dea94b7fe0eabe11d47a013d7b0b"
 
     @Suppress("DEPRECATION")

@@ -60,7 +60,8 @@ fun MoadianScreen(
     onEditing: (Boolean) -> Unit,
     onOpenConnection: (Long) -> Unit = {},
     account: AccountScope? = null,
-    accessToken: String? = null
+    accessToken: String? = null,
+    singleTaxpayer: Boolean = false
 ) {
     require(ownerId.isNotBlank())
     val ownedCompanies = companies.filter { it.purchaserId == ownerId }
@@ -209,6 +210,10 @@ fun MoadianScreen(
     var loadFailed by remember { mutableStateOf(false) }
     fun close() { privateKey = ""; pastePrivateKey = false; hasStoredPrivateKey = false; generatedPublicKey = ""; publicKeyExported = false; generatedKeyConfirmed = false; generatedNotice = null; storedKey = null; keyError = null; mode = null; pending = false; error = null; onEditing(false) }
     fun open(which: String) {
+        if (which == "new" && singleTaxpayer && ownedCompanies.isNotEmpty()) {
+            onNotice("در این نسخه فقط یک مؤدی قابل ثبت است؛ اطلاعات همان مؤدی را ویرایش کنید.")
+            return
+        }
         val current = if (which == "new") null else ownedCompanies.firstOrNull { it.id == selectedId }
         if (which != "new" && current == null) {
             onNotice("ابتدا یک مودی از جدول انتخاب کنید.")
@@ -274,7 +279,7 @@ fun MoadianScreen(
         if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (mode == null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(onClick = { open("new") }, modifier = Modifier.weight(1f)) {
+                if (!singleTaxpayer || ownedCompanies.isEmpty()) Button(onClick = { open("new") }, modifier = Modifier.weight(1f)) {
                     Icon(Icons.Default.Add, null, Modifier.size(17.dp)); Text("جدید")
                 }
                 OutlinedButton(onClick = { open("edit") }, modifier = Modifier.weight(1f)) {
@@ -534,7 +539,13 @@ fun MoadianScreen(
                         busy = true
                         scope.launch {
                             try {
-                                if (db.companyDao().all().any { it.nationalId == nationalId.trim() && (mode == "new" || it.id != selectedId) }) {
+                                if (singleTaxpayer && mode == "new" && db.companyDao().all().any { it.purchaserId == ownerId }) {
+                                    error = "در این نسخه فقط یک مؤدی قابل ثبت است."
+                                    pending = false
+                                } else if (singleTaxpayer && purchaserId != ownerId) {
+                                    error = "در نسخه تک‌مودیانی، مؤدی باید متعلق به همین حساب باشد."
+                                    pending = false
+                                } else if (db.companyDao().all().any { it.nationalId == nationalId.trim() && (mode == "new" || it.id != selectedId) }) {
                                     error = "این شناسه ملی قبلاً ثبت شده است."
                                     pending = false
                                 } else if (mode == "new") {

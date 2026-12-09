@@ -58,6 +58,14 @@ jobs:
         run: bash scripts/prepare-robolectric-sdks.sh
       - name: Test and lint without APK packaging
         run: bash ./gradlew --no-daemon :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:lintDebug
+      - name: Test and build single-taxpayer package configuration
+        run: |
+          set -euo pipefail
+          bash ./gradlew --no-daemon -PsoraSingleTaxpayer=true :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:lintDebug :app:assembleRelease
+          apk="app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -s "$apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
+          "$aapt" dump badging "$apk" | grep -q "package: name='ir.saba.invoice.single' versionCode='151' versionName='0.151.0'"
       - name: Summarize executed JVM tests
         if: always()
         run: python3 scripts/summarize-tests.py

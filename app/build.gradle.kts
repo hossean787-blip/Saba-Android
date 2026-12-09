@@ -10,18 +10,20 @@ plugins {
 
 // Standard release stays lightweight; the optional full-bank variant has a higher update code.
 val suraEmbeddedFull = providers.gradleProperty("suraEmbeddedFull").orNull == "true"
+val soraSingleTaxpayer = providers.gradleProperty("soraSingleTaxpayer").orNull == "true"
 
 android {
     namespace = "ir.saba.invoice"
     compileSdk = 35
     defaultConfig {
-        applicationId = "ir.saba.invoice"
+        applicationId = if (soraSingleTaxpayer) "ir.saba.invoice.single" else "ir.saba.invoice"
         minSdk = 23
         targetSdk = 35
         // Preserve upgrade order: standard release 151, optional full-bank release 152.
         versionCode = if (suraEmbeddedFull) 152 else 151
         versionName = if (suraEmbeddedFull) "0.152.0" else "0.151.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "SORA_SINGLE_TAXPAYER", soraSingleTaxpayer.toString())
     }
     // Release signing is opt-in and never uses the ephemeral Android debug key.
     // Values are supplied by the trusted build environment, never source control.

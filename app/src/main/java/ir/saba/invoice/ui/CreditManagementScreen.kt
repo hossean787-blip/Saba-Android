@@ -23,12 +23,11 @@ fun CreditManagementScreen(
     taxpayerName: String,
     taxpayerId: Long,
     accessToken: String,
-    onBack: () -> Unit,
-    onPurchase: () -> Unit
+    onBack: () -> Unit
 ) {
     val states = rememberSaveableStateHolder()
     states.SaveableStateProvider("${ir.saba.invoice.security.AccountScope.of(ownerId).storageKey}:$taxpayerId") {
-        key(ownerId,taxpayerId) { CreditManagementContent(db,ownerId,taxpayerName,taxpayerId,accessToken,onBack,onPurchase) }
+        key(ownerId,taxpayerId) { CreditManagementContent(db,ownerId,taxpayerName,taxpayerId,accessToken,onBack) }
     }
 }
 
@@ -39,8 +38,7 @@ private fun CreditManagementContent(
     taxpayerName: String,
     taxpayerId: Long,
     accessToken: String,
-    onBack: () -> Unit,
-    onPurchase: () -> Unit
+    onBack: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val account = remember(ownerId) { AccountScope.of(ownerId) }
@@ -129,9 +127,6 @@ private fun CreditManagementContent(
         ) { Text(if (busy) "در حال انتقال…" else "تأیید انتقال اعتبار") }
         OutlinedButton(onClick = { reload++ }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("به‌روزرسانی موجودی") }
         if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall)
-        HorizontalDivider()
-        OutlinedButton(onClick = onPurchase, modifier = Modifier.fillMaxWidth()) { Text("رفتن به خرید اعتبار") }
-        Text("قیمت پایه هر اعتبار: ۱۰۰٬۰۰۰ ریال + ۱۰٪ ارزش افزوده؛ مبلغ نهایی از سرور استعلام می‌شود.")
         OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("بازگشت") }
     }
 }

@@ -19,6 +19,7 @@ class ReleaseIntegrityTest {
 
     @Test fun renamedOrResignedPackageRejected() {
         assertFalse(ReleaseIntegrity.matches("ir.fake.invoice", listOf(cert), pin))
+        assertFalse(ReleaseIntegrity.matches(if (pkg == "ir.saba.invoice") "ir.saba.invoice.single" else "ir.saba.invoice", listOf(cert), pin))
         assertFalse(ReleaseIntegrity.matches(pkg, listOf("wrong".toByteArray()), pin))
         assertFalse(ReleaseIntegrity.matches(pkg, listOf(cert)))
     }
