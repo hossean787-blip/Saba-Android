@@ -10,12 +10,13 @@ plugins {
 
 // Standard release stays lightweight; the optional full-bank variant has a higher update code.
 val suraEmbeddedFull = providers.gradleProperty("suraEmbeddedFull").orNull == "true"
+val soraSingleTaxpayer = providers.gradleProperty("soraSingleTaxpayer").orNull == "true"
 
 android {
     namespace = "ir.saba.invoice"
     compileSdk = 35
     defaultConfig {
-        applicationId = "ir.saba.invoice"
+        applicationId = if (soraSingleTaxpayer) "ir.saba.invoice.single" else "ir.saba.invoice"
         minSdk = 23
         targetSdk = 35
         // Preserve upgrade order: standard release 151, optional full-bank release 152.
@@ -56,6 +57,7 @@ android {
         }
     }
     buildFeatures { compose = true; buildConfig = true }
+    defaultConfig { buildConfigField("boolean", "SORA_SINGLE_TAXPAYER", soraSingleTaxpayer.toString()) }
     // Install-time catalog chunks are gzip already; do not compress them again in APK.
     androidResources { noCompress.add("gz") }
     compileOptions {
