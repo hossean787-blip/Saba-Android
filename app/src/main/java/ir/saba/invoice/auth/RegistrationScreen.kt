@@ -48,7 +48,7 @@ fun RegistrationScreen(
         attempted || when (key) {
             "firstName" -> revealed > 1
             "lastName" -> revealed > 2
-            "mobile" -> revealed > 3
+            "mobile" -> revealed >= 3 && mobile.isNotEmpty()
             "email" -> email.isNotEmpty()
             "password" -> password.isNotEmpty()
             "passwordConfirmation" -> repeatPassword.isNotEmpty()
