@@ -453,7 +453,8 @@ class MainActivity : ComponentActivity() {
             if (selectedCompanyId == id) data = snapshot
         }
         suspend fun refresh() {
-            val rows = db.companyDao().all().filter { it.purchaserId == account.ownerId }
+            val allRows = db.companyDao().all().filter { it.purchaserId == account.ownerId }
+            val rows = if (BuildConfig.SORA_SINGLE_TAXPAYER) allRows.take(1) else allRows
             // Keep owner and taxpayer directory records current with owner-scoped authenticated sync.
             val gateway = ir.saba.invoice.auth.AuthGatewayClient(
                 "https://fiiitzfbdjzpmepzjsjw.supabase.co/functions/v1/saba-auth-gateway"
@@ -525,6 +526,9 @@ class MainActivity : ComponentActivity() {
                             }
                             data.toByteArray()
                         } ?: error("فایل ورودی خوانده نشد.")
+                    }
+                    if (BuildConfig.SORA_SINGLE_TAXPAYER && target == "taxpayers") {
+                        error("در نسخه تک‌مودیانی، اطلاعات مؤدی را از بخش مشخصات مؤدی ثبت کنید؛ ورود گروهی مؤدیان غیرفعال است.")
                     }
                     val count = withContext(Dispatchers.IO) {
                         excelService.import(target, companyId, bytes)
@@ -683,7 +687,6 @@ class MainActivity : ComponentActivity() {
                                             Page.OFFICIAL_SUBMISSION -> "ارسال و پیگیری مالیاتی"
                                             Page.LEGACY_RECOVERY -> "بازیابی سوابق قدیمی"
                                             Page.CUSTOMERS -> "مدیریت مشتریان"
-                                            Page.CREDIT_PURCHASE -> "خرید اعتبار"
                                             Page.SETTINGS -> "حساب کاربری"
                                             Page.APP_SETTINGS -> "تنظیمات برنامه"
                                             Page.BACKUP -> "پشتیبان‌گیری امن"
@@ -713,7 +716,6 @@ class MainActivity : ComponentActivity() {
                                 Triple(Page.COMPANIES, "مودیان", Icons.Default.AccountCircle),
                                 Triple(Page.INVOICES, "ثبت فاکتور", Icons.Default.Add),
                                 Triple(Page.CUSTOMERS, "مشتریان", Icons.Default.Person),
-                                Triple(Page.CREDIT_PURCHASE, "اعتبار", Icons.Default.ShoppingCart),
                                 Triple(Page.SETTINGS, "حساب", Icons.Default.Settings)
                             ).forEach { (destination, title, icon) ->
                                 val isNewInvoice = destination == Page.INVOICES
@@ -820,7 +822,6 @@ class MainActivity : ComponentActivity() {
                                     openDraftsRequested=openDraftsRequested,onDraftsRequestHandled={openDraftsRequested=false},
                                      copyEventInvoiceId=copyEventInvoiceId,onCopyEventHandled={copyEventInvoiceId=null},eventQuickAction=eventQuickAction)
                             } else CompanyPlaceholder(loading)
-                            Page.CREDIT_PURCHASE -> CreditPurchaseScreen(account.ownerId,accessToken)
                             Page.QUOTA -> if (current != null && company != null) {
                                 CreditManagementScreen(
                                     db = db,
