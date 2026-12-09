@@ -21,5 +21,9 @@ assert.ok(manager.includes('نام و نام خانوادگی مودی'), 'taxpa
 assert.ok(manager.includes('شماره تلفن'), 'phone column exists');
 assert.ok(manager.includes('users-directory'), 'database page uses the authenticated directory API');
 assert.ok(api.includes('sura_taxpayer_profiles') && api.includes('owner_credits') && api.includes('full_name') && api.includes('mobile'), 'API supplies owner-scoped taxpayer and contact data');
-assert.ok(!manager.includes('<th>شناسه'), 'technical identifiers are not shown as database columns');
+const directoryStart = manager.indexOf('async function renderDirectory(c)');
+const directoryEnd = manager.indexOf('function filterManagerDirectory', directoryStart);
+assert.ok(directoryStart >= 0 && directoryEnd > directoryStart, 'database directory renderer boundaries exist');
+const directoryView = manager.slice(directoryStart, directoryEnd);
+assert.ok(!directoryView.includes('شناسه') && !directoryView.includes('local_taxpayer_id'), 'database directory does not display technical identifiers');
 console.log('PASS: seven-tab navigation, owner/taxpayer credit view and contact directory');
