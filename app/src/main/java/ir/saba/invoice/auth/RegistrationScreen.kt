@@ -23,7 +23,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 
-/** Email/password registration; no unused national-ID or mobile collection. */
+/** Owner registration requires a reachable-format Iranian mobile number. */
 @Composable
 fun RegistrationScreen(
     onSubmit: (RegistrationInput) -> Unit,
@@ -33,13 +33,14 @@ fun RegistrationScreen(
 ) {
     var first by rememberSaveable { mutableStateOf("") }
     var last by rememberSaveable { mutableStateOf("") }
+    var mobile by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var repeatPassword by remember { mutableStateOf("") }
     var attempted by rememberSaveable { mutableStateOf(false) }
     var accepted by remember(SuraLegal.VERSION) { mutableStateOf(false) }
     var legalPage by remember { mutableStateOf<String?>(null) }
-    val input = RegistrationInput(first.trim(), last.trim(), "", "", email.trim(), password, repeatPassword,
+    val input = RegistrationInput(first.trim(), last.trim(), "", RegistrationValidator.normalizeDigits(mobile), email.trim(), password, repeatPassword,
         acceptedTerms=accepted,legalVersion=if(accepted) SuraLegal.VERSION else "")
     var revealed by rememberSaveable { mutableIntStateOf(1) }
     val allErrors = RegistrationValidator.emailPasswordErrors(input)
@@ -47,6 +48,7 @@ fun RegistrationScreen(
         attempted || when (key) {
             "firstName" -> revealed > 1
             "lastName" -> revealed > 2
+            "mobile" -> revealed > 3
             "email" -> email.isNotEmpty()
             "password" -> password.isNotEmpty()
             "passwordConfirmation" -> repeatPassword.isNotEmpty()
@@ -56,11 +58,12 @@ fun RegistrationScreen(
     val currentValue = when (revealed) {
         1 -> first
         2 -> last
-        3 -> email
-        4 -> password
+        3 -> mobile
+        4 -> email
+        5 -> password
         else -> repeatPassword
     }
-    val requiredKeys = listOf("firstName", "lastName", "email", "password", "passwordConfirmation")
+    val requiredKeys = listOf("firstName", "lastName", "mobile", "email", "password", "passwordConfirmation")
     LaunchedEffect(currentValue, revealed, allErrors, submitting) {
         if (!submitting && revealed < 5 && requiredKeys.take(revealed).none { it in allErrors }) {
             delay(1000)
@@ -70,6 +73,7 @@ fun RegistrationScreen(
     val messages = mapOf(
         "firstName" to "نام را وارد کنید (حداکثر ۱۰۰ نویسه).",
         "lastName" to "نام خانوادگی را وارد کنید (حداکثر ۱۰۰ نویسه).",
+        "mobile" to "شماره موبایل معتبر با قالب ۰۹xxxxxxxxx وارد کنید.",
         "email" to "نشانی ایمیل معتبر وارد کنید.",
         "password" to "رمز عبور باید بین ۸ تا ۱۲۸ نویسه و غیرخالی باشد.",
         "passwordConfirmation" to "تکرار رمز عبور مطابقت ندارد."
@@ -99,15 +103,18 @@ fun RegistrationScreen(
             field("نام خانوادگی", last, { last = it.take(100) }, "lastName")
         }
         AnimatedVisibility(visible = revealed >= 3, enter = fadeIn() + expandVertically()) {
-            field("ایمیل", email, { email = it.take(254) }, "email", KeyboardType.Email)
+            field("شماره موبایل مالک *", mobile, { mobile = RegistrationValidator.normalizeDigits(it).filter(Char::isDigit).take(11) }, "mobile", KeyboardType.Phone)
         }
         AnimatedVisibility(visible = revealed >= 4, enter = fadeIn() + expandVertically()) {
-            field("رمز عبور ثابت", password, { password = it.take(128) }, "password", KeyboardType.Password, true)
+            field("ایمیل", email, { email = it.take(254) }, "email", KeyboardType.Email)
         }
         AnimatedVisibility(visible = revealed >= 5, enter = fadeIn() + expandVertically()) {
+            field("رمز عبور ثابت", password, { password = it.take(128) }, "password", KeyboardType.Password, true)
+        }
+        AnimatedVisibility(visible = revealed >= 6, enter = fadeIn() + expandVertically()) {
             field("تکرار رمز عبور", repeatPassword, { repeatPassword = it.take(128) }, "passwordConfirmation", KeyboardType.Password, true)
         }
-        if (revealed >= 4) Text("حداقل ۸ نویسه؛ رمز عبور را در اختیار دیگران نگذارید.", style = MaterialTheme.typography.bodySmall)
+        if (revealed >= 5) Text("حداقل ۸ نویسه؛ رمز عبور را در اختیار دیگران نگذارید.", style = MaterialTheme.typography.bodySmall)
         if (revealed >= 5 && repeatPassword.isNotEmpty() &&
             password == repeatPassword && "password" !in allErrors
         ) {
@@ -122,7 +129,7 @@ fun RegistrationScreen(
             Text(serverError, modifier = Modifier.testTag("registrationServerError"),
                 color = MaterialTheme.colorScheme.error)
         }
-        if(revealed>=5) {
+        if(revealed>=6) {
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Checkbox(checked=accepted,onCheckedChange={accepted=it},enabled=!submitting,
                     modifier=Modifier.testTag("acceptSuraLegal"))
@@ -134,7 +141,7 @@ fun RegistrationScreen(
             }
         }
         Button(
-            enabled = !submitting && revealed == 5 && allErrors.isEmpty(),
+            enabled = !submitting && revealed == 6 && allErrors.isEmpty(),
             onClick = {
                 attempted = true
                 if (RegistrationValidator.emailPasswordErrors(input).isEmpty()) {
