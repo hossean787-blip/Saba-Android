@@ -24,14 +24,16 @@ class RegistrationValidationTest {
     }
 
     @Test fun emailPasswordRegistrationDoesNotRequireUnusedIdentityFields() {
-        val input = RegistrationInput("Ali", "Ahmadi", "", "", "owner@example.com", "password123", "password123", true, SuraLegal.VERSION)
+        val input = RegistrationInput("Ali", "Ahmadi", "", "09121234567", "owner@example.com", "password123", "password123", true, SuraLegal.VERSION)
         assertTrue(RegistrationValidator.emailPasswordErrors(input).isEmpty())
+        assertTrue("mobile" in RegistrationValidator.emailPasswordErrors(input.copy(mobile = "")))
+        assertTrue("mobile" in RegistrationValidator.emailPasswordErrors(input.copy(mobile = "09123")))
         assertTrue("legalConsent" in RegistrationValidator.emailPasswordErrors(input.copy(acceptedTerms=false)))
         assertTrue("legalConsent" in RegistrationValidator.emailPasswordErrors(input.copy(legalVersion="old")))
     }
 
     @Test fun blankOrOversizePasswordsAreRejected() {
-        val input = RegistrationInput("Ali", "Ahmadi", "", "", "owner@example.com", "        ", "        ")
+        val input = RegistrationInput("Ali", "Ahmadi", "", "09121234567", "owner@example.com", "        ", "        ")
         assertTrue("password" in RegistrationValidator.emailPasswordErrors(input))
         assertTrue("password" in RegistrationValidator.emailPasswordErrors(input.copy(password = "a".repeat(129))))
     }
