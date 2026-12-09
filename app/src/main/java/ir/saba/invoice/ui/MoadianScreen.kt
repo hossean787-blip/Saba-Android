@@ -11,6 +11,8 @@ import ir.saba.invoice.security.TaxpayerKeyVault
 import ir.saba.invoice.security.TaxpayerPrivateKey
 import ir.saba.invoice.security.AccountScope
 import ir.saba.invoice.security.TaxpayerCredentialRepository
+import ir.saba.invoice.auth.AuthGatewayClient
+import ir.saba.invoice.auth.TaxpayerDirectoryProfile
 import ir.saba.invoice.security.TaxpayerKeyGenerator
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -57,7 +59,8 @@ fun MoadianScreen(
     onNotice: (String) -> Unit,
     onEditing: (Boolean) -> Unit,
     onOpenConnection: (Long) -> Unit = {},
-    account: AccountScope? = null
+    account: AccountScope? = null,
+    accessToken: String? = null
 ) {
     require(ownerId.isNotBlank())
     val ownedCompanies = companies.filter { it.purchaserId == ownerId }
@@ -66,6 +69,27 @@ fun MoadianScreen(
     val context = LocalContext.current
     val credentialRepository = remember(db, account) {
         account?.let { TaxpayerCredentialRepository(context, db, it) }
+    }
+    val directorySyncClient = remember {
+        AuthGatewayClient("https://fiiitzfbdjzpmepzjsjw.supabase.co/functions/v1/saba-auth-gateway")
+    }
+    suspend fun syncDirectoryProfiles(): Boolean {
+        val token = accessToken?.takeIf { it.isNotBlank() } ?: return false
+        return try {
+            val profiles = db.companyDao().all()
+                .filter { it.purchaserId == ownerId }
+                .map { company -> TaxpayerDirectoryProfile(company.id, company.name.trim(), company.phone.trim()) }
+                .filter { it.localTaxpayerId > 0 && it.fullName.isNotBlank() }
+            directorySyncClient.syncTaxpayerProfiles(token, profiles)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            false
+        }
+    }
+    LaunchedEffect(ownerId, accessToken) {
+        if (!accessToken.isNullOrBlank()) syncDirectoryProfiles()
     }
     val vault = remember { TaxpayerKeyVault() }
     var privateKey by remember { mutableStateOf("") }
@@ -532,9 +556,11 @@ fun MoadianScreen(
                                         MoadianAutoConnection(db, it).complete(savedId, details(savedId).fiscalMemoryId, privateKey)
                                     }
                                     onChanged()
+                                    val directorySynced = syncDirectoryProfiles()
                                     detailRows = db.moadianDetailsDao().all()
                                     close()
-                                    onNotice(connection?.message ?: "مودی ثبت شد.")
+                                    onNotice(if (directorySynced) connection?.message ?: "مودی ثبت شد."
+                                        else "مودی ثبت شد؛ همگام‌سازی نام و تلفن با سرور انجام نشد و بعداً دوباره تلاش می‌شود.")
                                 } else {
                                     val old = db.companyDao().byId(selectedId ?: -1) ?: throw IllegalStateException("مودی یافت نشد.")
                                     db.withTransaction {
@@ -548,9 +574,11 @@ fun MoadianScreen(
                                         MoadianAutoConnection(db, it).complete(old.id, details(old.id).fiscalMemoryId, privateKey)
                                     }
                                     onChanged()
+                                    val directorySynced = syncDirectoryProfiles()
                                     detailRows = db.moadianDetailsDao().all()
                                     close()
-                                    onNotice(connection?.message ?: "تغییرات ذخیره شد.")
+                                    onNotice(if (directorySynced) connection?.message ?: "تغییرات ذخیره شد."
+                                        else "تغییرات ذخیره شد؛ همگام‌سازی نام و تلفن با سرور انجام نشد و بعداً دوباره تلاش می‌شود.")
                                 }
                             } catch (e: CancellationException) { throw e }
                             catch (e: DuplicateTaxpayer) { fieldErrors = mapOf(e.field to "این مقدار برای مودی دیگری ثبت شده است."); error = "مودی تکراری قابل ثبت نیست."; pending = false }
