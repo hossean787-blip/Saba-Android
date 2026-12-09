@@ -1,6 +1,7 @@
 package ir.saba.invoice.auth
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.expandVertically
@@ -78,13 +79,32 @@ fun RegistrationScreen(
         "password" to "رمز عبور باید بین ۸ تا ۱۲۸ نویسه و غیرخالی باشد.",
         "passwordConfirmation" to "تکرار رمز عبور مطابقت ندارد."
     )
-    AuthLayout("ایجاد حساب کاربری", "حساب خود را با ایمیل و رمز عبور بسازید.") {
+    AuthLayout("ایجاد حساب کاربری", "اطلاعات مالک را وارد کنید تا حساب سورا برای شما ساخته شود.") {
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically) {
+                Text("تکمیل اطلاعات", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface)
+                Text("مرحله $revealed از ۶", style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                repeat(6) { index ->
+                    Box(
+                        Modifier.weight(1f).height(5.dp)
+                            .clip(CircleShape)
+                            .background(if (index < revealed) Color(0xFF21958F)
+                                else Color(0xFFE2EAED))
+                    )
+                }
+            }
+        }
         @Composable fun field(label: String, value: String, change: (String) -> Unit, key: String,
             type: KeyboardType = KeyboardType.Text, secret: Boolean = false) {
             var visible by remember { mutableStateOf(false) }
             OutlinedTextField(
                 value = value, onValueChange = change, enabled = !submitting,
-                modifier = Modifier.fillMaxWidth().testTag(key), label = { Text(label) },
+                modifier = Modifier.fillMaxWidth().testTag(key), shape = RoundedCornerShape(16.dp), label = { Text(label) },
                 singleLine = true, isError = key in errors,
                 textStyle = LocalTextStyle.current.copy(textDirection =
                     if (secret || type == KeyboardType.Email) androidx.compose.ui.text.style.TextDirection.Ltr
@@ -155,7 +175,7 @@ fun RegistrationScreen(
             if (submitting) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             else Text("ساخت حساب کاربری")
         }
-        OutlinedButton(onClick = onSignIn, enabled = !submitting, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        OutlinedButton(onClick = onSignIn, enabled = !submitting, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)) {
             Text("بازگشت به صفحه ورود")
         }
         Text("پس از ثبت‌نام، در صورت نیاز پیوند تأیید ایمیل برای شما ارسال می‌شود.",
