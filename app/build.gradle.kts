@@ -23,6 +23,7 @@ android {
         versionCode = if (suraEmbeddedFull) 152 else 151
         versionName = if (suraEmbeddedFull) "0.152.0" else "0.151.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "SORA_SINGLE_TAXPAYER", soraSingleTaxpayer.toString())
     }
     // Release signing is opt-in and never uses the ephemeral Android debug key.
     // Values are supplied by the trusted build environment, never source control.
@@ -57,7 +58,6 @@ android {
         }
     }
     buildFeatures { compose = true; buildConfig = true }
-    defaultConfig { buildConfigField("boolean", "SORA_SINGLE_TAXPAYER", soraSingleTaxpayer.toString()) }
     // Install-time catalog chunks are gzip already; do not compress them again in APK.
     androidResources { noCompress.add("gz") }
     compileOptions {
