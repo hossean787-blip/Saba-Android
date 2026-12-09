@@ -678,7 +678,7 @@ class MainActivity : ComponentActivity() {
                                             Page.DASHBOARD -> "داشبورد صورتحساب‌های الکترونیکی"
                                             Page.IDENTIFIERS -> "شناسه کالا و خدمات مؤدیان"
                                             Page.EVENTS -> "فاکتورها"
-                                            Page.COMPANIES -> "مدیریت مودیان مالیاتی"
+                                            Page.COMPANIES -> if (BuildConfig.SORA_SINGLE_TAXPAYER) "مشخصات مؤدی مالیاتی" else "مدیریت مودیان مالیاتی"
                                             Page.INVOICES -> "صدور و مدیریت صورتحساب"
                                             Page.OFFICIAL_SUBMISSION -> "ارسال و پیگیری مالیاتی"
                                             Page.LEGACY_RECOVERY -> "بازیابی سوابق قدیمی"
@@ -794,7 +794,7 @@ class MainActivity : ComponentActivity() {
                                 customers = current?.customers.orEmpty(), receipts = current?.officialReceipts.orEmpty(),
                                 onOpenInvoice = { id -> if (!loading && !busy && current?.invoices?.any { it.id == id } == true) { openEventInvoiceId = id; page = Page.INVOICES } },
                                 onQuickAction = { id, action -> if (!loading && !busy && current?.invoices?.any { it.id == id } == true) { eventQuickAction=action.name;copyEventInvoiceId=id;page=Page.INVOICES } })
-                            Page.COMPANIES -> MoadianScreen(db, account.ownerId, companies, onChanged = { refresh() }, onSelect = { selectTaxpayer(it) }, onNotice = ::notify, onEditing = { editing = it }, onOpenConnection = { selectTaxpayer(it); page = Page.TAX_CONNECTION }, account = account, accessToken = accessToken)
+                            Page.COMPANIES -> MoadianScreen(db, account.ownerId, companies, onChanged = { refresh() }, onSelect = { selectTaxpayer(it) }, onNotice = ::notify, onEditing = { editing = it }, onOpenConnection = { selectTaxpayer(it); page = Page.TAX_CONNECTION }, account = account, accessToken = accessToken, singleTaxpayer = BuildConfig.SORA_SINGLE_TAXPAYER)
                             Page.TAX_KEYS -> TaxpayerKeysScreen(onNotice = ::notify, ownerId = account.ownerId)
                             Page.TAX_CONNECTION -> if (current != null) key(current.companyId) {
                                 Column(Modifier.fillMaxSize()) {
