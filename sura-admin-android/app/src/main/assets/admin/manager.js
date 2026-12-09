@@ -1,10 +1,10 @@
 /* SURA Manager v1: account directory, role approvals, audit, health, paged orders. */
 const MANAGER_ENDPOINT = 'sura-manager-api';
 const MANAGER_SUPERADMIN_ID = 'eb80ffa2-c2b4-4857-b23a-f7f61f6c1fdc';
-let directoryPage = 1, auditPage = 1, auditKind = 'credit', orderPage = 1, orderState = '';
+let directoryPage = 1, databasePage = 1, auditPage = 1 auditKind = 'credit', orderPage = 1, orderState = '';
 let orderOwner='',orderFrom='',orderTo='';
 let lastAuditRows=[],lastAuditKind='';
-let directoryRows = [];
+let directoryRows = [], databaseRows = [];
 const MANAGER_STATE_LABEL = { created: 'ثبت اولیه', requested: 'منتظر پرداخت', verified: 'پرداخت تأییدشده', failed: 'ناموفق' };
 const MANAGER_ROLE_LABEL = { admin: 'مدیر ارشد', editor: 'ویرایشگر', viewer: 'ناظر' };
 async function managerFetch(endpoint, body = {}) {
@@ -34,29 +34,70 @@ function managerUserLink(id) { return `<button class="action-btn" onclick="openM
 function managerPill(label, variant = 'blue') { return `<span class="badge ${variant}">${html(label)}</span>`; }
 function managerGuid(id) { return `<span class="technical-id" dir="ltr" title="${html(id)}">${html(String(id).slice(0, 12))}…</span>`; }
 function safeTime(value) { return value ? fmtDate(value) : '—'; }
-async function renderDirectory(c) {
-    if (ADMIN_ROLE === 'viewer') {
-        c.innerHTML = '<div class="config-notice">فهرست کاربران فقط برای مدیر و ویرایشگر قابل مشاهده است.</div>';
-        return;
-    }
-    const payload = await managerFetch('users', { page: directoryPage, perPage: 30 });
-    directoryRows = payload.users || [];
-    c.innerHTML = `<div class="section-hero"><span class="eyebrow">ACCOUNT DIRECTORY</span><h2>حساب‌های ثبت‌نام‌شده</h2>
- <p>فهرست واقعی کاربران از سرویس احراز هویت. حساب‌هایی که هنوز کیف‌پول ندارند نیز نمایش داده می‌شوند.</p></div>
- <div class="panel"><div class="panel-head"><h3>مدیریت حساب‌ها</h3>${managerPill('صفحه ' + fmtNum(directoryPage))}</div>
- <div class="filters"><input id="directory-search" class="search-input" placeholder="جست‌وجوی ایمیل یا شناسه در همین صفحه" oninput="filterManagerDirectory(this.value)" aria-label="جست‌وجوی کاربران">
- <button class="action-btn" onclick="openManagerUserLookup()">بازکردن با شناسه UUID</button></div>
- <div class="tbl-wrap"><table id="directory-table"><thead><tr><th>ایمیل حساب</th><th>تأیید</th><th>نقش مدیریت</th><th>ثبت‌نام</th><th>آخرین ورود</th><th>عملیات</th></tr></thead><tbody>
- ${directoryRows.map(u => `<tr data-q="${html((u.email || '') + ' ' + u.id).toLowerCase()}"><td><strong>${html(u.email || 'بدون ایمیل')}</strong><div class="technical-id" dir="ltr">${html(u.id)}</div></td>
- <td>${managerPill(u.verified ? 'تأییدشده' : 'تأییدنشده', u.verified ? 'green' : 'yellow')}</td>
- <td>${managerPill(MANAGER_ROLE_LABEL[u.role] || 'کاربر عادی', u.role === 'admin' ? 'red' : 'gray')}</td>
- <td>${safeTime(u.created_at)}</td><td>${safeTime(u.last_sign_in_at)}</td><td>${managerUserLink(u.id)}</td></tr>`).join('') || '<tr><td colspan="6" class="empty-note">کاربری در این صفحه ثبت نشده است.</td></tr>'}
- </tbody></table></div><div class="pagination manager-pagination">
- <span>جست‌وجو در همین صفحه انجام می‌شود؛ برای مشاهده سایر حساب‌ها صفحه را تغییر دهید.</span>
- <button class="action-btn" ${directoryPage === 1 ? 'disabled' : ''} onclick="setManagerDirectory(${directoryPage - 1})">قبلی</button>
- <strong>${fmtNum(directoryPage)}</strong><button class="action-btn" ${!payload.nextPage ? 'disabled' : ''} onclick="setManagerDirectory(${directoryPage + 1})">بعدی</button></div></div>`;
+async function fetchOwnerDirectory(page) {
+    if (ADMIN_ROLE === 'viewer') throw new Error('insufficient_role');
+    return managerFetch('users-directory', { page, perPage: 30 });
 }
-function filterManagerDirectory(v) { document.querySelectorAll('#directory-table tbody tr').forEach(tr => { tr.style.display = (tr.dataset.q || '').includes(String(v || '').toLowerCase()) ? '' : 'none'; }); }
+function ownerDisplayName(owner) {
+    return String(owner && owner.name || '').trim() || 'نام مالک ثبت نشده';
+}
+function taxpayerDisplayName(taxpayer) {
+    return String(taxpayer && taxpayer.full_name || '').trim() || 'نام مودی ثبت نشده';
+}
+async function renderDirectory(c) {
+    const payload = await fetchOwnerDirectory(directoryPage);
+    directoryRows = payload.owners || [];
+    c.innerHTML = `<div class="section-hero"><span class="eyebrow">CUSTOMER ACCOUNTS</span><h2>کاربران و مودیان</h2>
+ <p>فهرست مالک‌ها، مودیان زیرمجموعه و مانده اعتبار هر حساب؛ شناسه‌های فنی در این صفحه نمایش داده نمی‌شوند.</p></div>
+ <div class="filters"><input id="directory-search" class="search-input" placeholder="جست‌وجوی نام مالک یا مودی" oninput="filterManagerDirectory(this.value)" aria-label="جست‌وجوی مالک و مودی"></div>
+ <div class="owner-directory-grid" id="directory-table">
+ ${directoryRows.map(owner => {
+   const taxpayers = owner.taxpayers || [];
+   const query = [owner.name, ...taxpayers.map(t => t.full_name)].join(' ').toLowerCase();
+   return `<section class="owner-directory-card" data-q="${html(query)}">
+    <div class="owner-directory-head"><div><span class="eyebrow">مالک حساب</span><h3>${html(ownerDisplayName(owner))}</h3></div>
+     <div class="owner-credit"><small>اعتبار مالک</small><strong>${fmtNum(owner.owner_credits || 0)} <small>واحد</small></strong></div></div>
+    <div class="owner-directory-meta"><span>${fmtNum(taxpayers.length)} مودی</span><span>${html(MANAGER_ROLE_LABEL[owner.role] || 'کاربر')}</span></div>
+    <div class="taxpayer-directory-list">
+      ${taxpayers.map(t => `<div class="taxpayer-directory-row"><div class="taxpayer-directory-name">${html(taxpayerDisplayName(t))}</div><div class="taxpayer-directory-credit"><small>اعتبار</small><strong>${fmtNum(t.credits || 0)}</strong></div></div>`).join('') || '<div class="empty-note">مودی ثبت‌شده‌ای برای این مالک وجود ندارد.</div>'}
+    </div>
+   </section>`;
+ }).join('') || '<div class="empty-note">کاربری در این صفحه ثبت نشده است.</div>'}
+ </div><div class="pagination manager-pagination"><span>نمایش مالک‌ها به‌همراه مودیان و اعتبار آن‌ها</span>
+ <button class="action-btn" ${directoryPage === 1 ? 'disabled' : ''} onclick="setManagerDirectory(${directoryPage - 1})">قبلی</button>
+ <strong>${fmtNum(directoryPage)}</strong><button class="action-btn" ${!payload.nextPage ? 'disabled' : ''} onclick="setManagerDirectory(${directoryPage + 1})">بعدی</button></div>`;
+}
+async function renderDatabase(c) {
+    const payload = await fetchOwnerDirectory(databasePage);
+    databaseRows = payload.owners || [];
+    c.innerHTML = `<div class="section-hero"><span class="eyebrow">CONTACT DIRECTORY</span><h2>بانک اطلاعاتی</h2>
+ <p>دفترچه اطلاعات مالک‌های حساب و مودیان؛ فقط نام و شماره تماس نمایش داده می‌شود.</p></div>
+ <div class="filters"><input id="database-search" class="search-input" placeholder="جست‌وجوی نام یا شماره تلفن" oninput="filterManagerDatabase(this.value)" aria-label="جست‌وجوی بانک اطلاعاتی"></div>
+ <div class="owner-directory-grid" id="database-table">
+ ${databaseRows.map(owner => {
+   const taxpayers = owner.taxpayers || [];
+   const query = [owner.name, owner.mobile, ...taxpayers.flatMap(t => [t.full_name, t.mobile])].join(' ').toLowerCase();
+   return `<section class="owner-directory-card" data-q="${html(query)}">
+    <div class="owner-directory-head"><div><span class="eyebrow">مالک حساب</span><h3>${html(ownerDisplayName(owner))}</h3></div>
+     <div class="contact-number" dir="ltr">${html(owner.mobile || 'شماره ثبت نشده')}</div></div>
+    <div class="taxpayer-directory-list">
+      ${taxpayers.map(t => `<div class="taxpayer-directory-row"><div class="taxpayer-directory-name">${html(taxpayerDisplayName(t))}</div><div class="contact-number" dir="ltr">${html(t.mobile || 'شماره ثبت نشده')}</div></div>`).join('') || '<div class="empty-note">مودی ثبت‌شده‌ای برای این مالک وجود ندارد.</div>'}
+    </div>
+   </section>`;
+ }).join('') || '<div class="empty-note">اطلاعاتی برای نمایش وجود ندارد.</div>'}
+ </div><div class="pagination manager-pagination"><span>اطلاعات تماس ثبت‌شده در حساب‌ها</span>
+ <button class="action-btn" ${databasePage === 1 ? 'disabled' : ''} onclick="setManagerDatabase(${databasePage - 1})">قبلی</button>
+ <strong>${fmtNum(databasePage)}</strong><button class="action-btn" ${!payload.nextPage ? 'disabled' : ''} onclick="setManagerDatabase(${databasePage + 1})">بعدی</button></div>`;
+}
+function filterManagerDirectory(v) {
+    const q = String(v || '').toLowerCase();
+    document.querySelectorAll('#directory-table [data-q]').forEach(el => { el.style.display = (el.dataset.q || '').includes(q) ? '' : 'none'; });
+}
+function filterManagerDatabase(v) {
+    const q = String(v || '').toLowerCase();
+    document.querySelectorAll('#database-table [data-q]').forEach(el => { el.style.display = (el.dataset.q || '').includes(q) ? '' : 'none'; });
+}
+function setManagerDatabase(v) { databasePage = Math.max(1, v); showPage('database'); }
 function setManagerDirectory(v) { directoryPage = Math.max(1, v); showPage('directory'); }
 function openManagerUserLookup() {
     openModal('مشاهده حساب با شناسه', `<div class="field-row"><label>شناسه کامل UUID</label><input dir="ltr" id="lookup-uuid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"></div>`, `<button class="btn btn-ghost" onclick="closeModal()">انصراف</button><button class="btn btn-accent" onclick="lookupManagerUser()">مشاهده</button>`);
