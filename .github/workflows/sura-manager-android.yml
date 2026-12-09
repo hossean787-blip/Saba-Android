@@ -54,6 +54,7 @@ jobs:
           node sura-admin-android/tests/backend_routes.cjs
           node sura-admin-android/tests/report_zip_test.cjs
           node sura-admin-android/tests/manager_filters.cjs
+          node sura-admin-android/tests/manager_directory_views.cjs
       - name: Compile and package separate Android app
         run: |
           chmod +x gradlew
