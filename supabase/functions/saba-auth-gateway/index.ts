@@ -20,7 +20,7 @@ Deno.serve(async(req)=>{
    const next={...metadata};
    if(body.mobile!==undefined&&String(body.mobile).trim()!=="") {
      const mobile=String(body.mobile??"").replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-     if(!/^09\\d{9}$/.test(mobile)) return respond({error:"invalid_mobile"},400);
+     if(!/^09[0-9]{9}$/.test(mobile)) return respond({error:"invalid_mobile"},400);
      next.mobile=mobile;
    }
    if(body.fullName!==undefined) {
