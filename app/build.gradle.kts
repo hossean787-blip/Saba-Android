@@ -18,9 +18,9 @@ android {
         applicationId = "ir.saba.invoice"
         minSdk = 23
         targetSdk = 35
-        // Keep upgrade order above BOTH previously shipped variants (25 standard, 26 full).
-        versionCode = if (suraEmbeddedFull) 151 else 150
-        versionName = if (suraEmbeddedFull) "0.151.0" else "0.150.0"
+        // Preserve upgrade order: standard release 151, optional full-bank release 152.
+        versionCode = if (suraEmbeddedFull) 152 else 151
+        versionName = if (suraEmbeddedFull) "0.152.0" else "0.151.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Release signing is opt-in and never uses the ephemeral Android debug key.
