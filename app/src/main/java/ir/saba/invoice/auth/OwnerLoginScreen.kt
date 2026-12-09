@@ -1,6 +1,8 @@
 package ir.saba.invoice.auth
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -29,10 +31,25 @@ fun OwnerLoginScreen(
     fun submit() {
         if (!busy && valid) { onPasswordLogin(email.trim(), password); password = ""; visible = false }
     }
-    AuthLayout("ورود به سورا", "با ایمیل و رمز عبور خود وارد حساب شوید.") {
+    AuthLayout("خوش آمدید", "برای ادامه، با اطلاعات حساب کاربری خود وارد شوید.") {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = Color(0xFFEAF5F5),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFD4E9E7))
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 10.dp),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+            ) {
+                Text("●", color = Color(0xFF21958F))
+                Spacer(Modifier.width(8.dp))
+                Text("ورود امن به حساب مالک", color = Color(0xFF245A5A),
+                    style = MaterialTheme.typography.labelLarge)
+            }
+        }
         OutlinedTextField(
             value = email, onValueChange = { email = it.take(254) }, enabled = !busy,
-            modifier = Modifier.fillMaxWidth(), label = { Text("ایمیل") },
+            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), label = { Text("ایمیل") },
             textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
             singleLine = true, isError = email.isNotEmpty() && !RegistrationValidator.validEmail(email),
@@ -41,7 +58,7 @@ fun OwnerLoginScreen(
         )
         OutlinedTextField(
             value = password, onValueChange = { password = it.take(128) }, enabled = !busy,
-            modifier = Modifier.fillMaxWidth(), label = { Text("رمز عبور ثابت") },
+            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), label = { Text("رمز عبور") },
             textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
             visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = { TextButton(onClick = { visible = !visible }, enabled = !busy) {
@@ -51,18 +68,18 @@ fun OwnerLoginScreen(
             keyboardActions = KeyboardActions(onDone = { submit() }), singleLine = true
         )
         if (error != null) Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        Button(onClick = { submit() }, enabled = !busy && valid, modifier = Modifier.fillMaxWidth().height(54.dp)) {
+        Button(onClick = { submit() }, enabled = !busy && valid, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(16.dp)) {
             if (busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             else Text("ورود با رمز ثابت")
         }
         if (biometricEnabled) {
             OutlinedButton(
                 onClick = onBiometricLogin, enabled = !busy,
-                modifier = Modifier.fillMaxWidth().height(52.dp)
+                modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)
             ) { Text("ورود با اثر انگشت") }
         }
         HorizontalDivider()
-        OutlinedButton(onClick = onRegister, enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        OutlinedButton(onClick = onRegister, enabled = !busy, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)) {
             Text("ایجاد حساب کاربری")
         }
         Text(
