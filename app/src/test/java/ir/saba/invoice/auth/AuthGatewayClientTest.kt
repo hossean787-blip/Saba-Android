@@ -26,16 +26,16 @@ class AuthGatewayClientTest {
         override fun getResponseCode() = status
     }
     private fun client(c: Connection) = AuthGatewayClient("https://example.com/gateway") { c }
-    private fun form() = RegistrationInput(" Ali ", "Ahmadi", "", "", " owner@example.com ", "password123", "password123", true, SuraLegal.VERSION)
+    private fun form() = RegistrationInput(" Ali ", "Ahmadi", "", "۰۹۱۲۱۲۳۴۵۶۷", " owner@example.com ", "password123", "password123", true, SuraLegal.VERSION)
 
-    @Test fun registrationSendsEmailPasswordWithoutUnusedIdentityFields() = runBlocking {
+    @Test fun registrationSendsRequiredOwnerMobileWithEmailPassword() = runBlocking {
         val c = Connection("""{"accessToken":"access","refreshToken":"refresh"}""")
         assertEquals("access", client(c).registerWithPassword(form())!!.accessToken)
         val body = JSONObject(c.sent.toString("UTF-8"))
         assertEquals("owner@example.com", body.getString("email"))
         assertEquals("Ali", body.getString("firstName"))
         assertFalse(body.has("nationalId"))
-        assertFalse(body.has("mobile"))
+        assertEquals("09121234567", body.getString("mobile"))
         assertTrue(body.getBoolean("acceptedTerms"))
         assertEquals(SuraLegal.VERSION,body.getString("legalVersion"))
         assertFalse(c.instanceFollowRedirects)
