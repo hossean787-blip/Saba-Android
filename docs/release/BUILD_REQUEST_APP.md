@@ -134,3 +134,7 @@ Stabilization pass: fix experimental transformable API compile error; cancellabl
 
 ## Authorized profile-directory sync release — 2026-12-01
 Build the standard SURA Android Release as version 0.150.0 (versionCode 150; full-catalog variant reserved at 0.151.0), package `ir.saba.invoice`. Include authenticated synchronization of owner full name/mobile and each current taxpayer's display name/contact phone to the owner-scoped directory table. Preserve local Room data, package identity, existing release signer, private-key protections, tax workflows, and all prior invoice/credit behavior. Run the full existing test and lint gates; verify signed APK, established certificate fingerprint, package/version metadata, permissions, ZIP integrity, and SHA-256. No app-store publication or real invoice submission.
+
+
+## Authorized taxpayer directory synchronization release — 2026-12-09
+Build signed SURA Android 0.150.0 / versionCode 150 from main. Include authenticated synchronization of locally stored taxpayer display names and contact numbers to the owner-scoped taxpayer directory when the taxpayer section opens and after taxpayer create/update. Preserve package ID ir.saba.invoice, existing release signing certificate, local data and all invoice workflows. Run the full JVM regression suite, Android test compilation and lint; build signed Release APK; verify signer, package/version metadata and archive integrity; upload APK and verification evidence as a GitHub Actions artifact. No store publication, live payment, credit grant or tax invoice submission.
