@@ -1073,7 +1073,7 @@ private fun InvoiceScreenContent(
                                 MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant)
                         officialRecord?.takeUnless(::isLegacyEvidenceMessage)?.lastError?.takeIf { it.isNotBlank() }?.let {
-                            Text(it.take(2000), color = MaterialTheme.colorScheme.error,
+                            Text(SuraErrors.display(it), color = MaterialTheme.colorScheme.error,
                                 style = MaterialTheme.typography.bodySmall)
                         }
                         val canEditUnsent = invoice.trackingCode.isNullOrBlank() &&
@@ -1115,7 +1115,7 @@ private fun InvoiceScreenContent(
                         Card(colors=CardDefaults.cardColors(containerColor=MaterialTheme.colorScheme.errorContainer)) {
                             Column(Modifier.padding(12.dp)) {
                                 Text("خطای آخرین ارسال ناموفق",fontWeight=FontWeight.Bold)
-                                Text(prior.lastError?.take(2000) ?: "سامانه جزئیات خطا ارائه نکرده است.")
+                                Text(prior.lastError?.let(SuraErrors::display) ?: "سامانه جزئیات خطا ارائه نکرده است.")
                                 Text("شماره مالیاتی قبلی: "+prior.taxId,style=MaterialTheme.typography.bodySmall)
                                 Text("اصلاح همین فاکتور بدون مصرف اعتبار دوباره",style=MaterialTheme.typography.bodySmall)
                             }

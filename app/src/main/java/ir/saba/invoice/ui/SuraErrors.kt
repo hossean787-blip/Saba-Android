@@ -108,10 +108,23 @@ internal object SuraErrors {
     fun display(raw:String):String {
         val value=raw.trim().take(1800)
         if(value.isBlank()) return "علت خطا مشخص نشد؛ اطلاعات فاکتور را بررسی کنید."
+
+        // Inquiry protocol states are not user-facing error messages.
+        val protocol = value.uppercase(java.util.Locale.ROOT)
+        if ("IN_PROGRESS" in protocol || "PENDING" in protocol && "PACKETTYPE" in protocol) {
+            return "درخواست صورتحساب در سامانه ثبت شده و نتیجه نهایی هنوز دریافت نشده است. برای جلوگیری از ارسال تکراری، فقط وضعیت همین درخواست را استعلام کنید."
+        }
+        if ("خطای منطقی دریافت نشد" in value || "LOGICAL ERROR NOT RECEIVED" in protocol) {
+            return "سامانه هنوز علت دقیق خطا را اعلام نکرده است؛ وضعیت همین صورتحساب را دوباره استعلام کنید. تا مشخص‌شدن نتیجه، آن را مجدداً ارسال نکنید."
+        }
+
         var cleaned=value
             .replace(Regex("\\s*\\[[A-Za-z0-9_-]{2,40}\\]")," ")
             .replace(Regex("\\b(?:E[0-9]{2,8}|HTTP[-_ ]?[0-9]{3}|NET-[A-Z-]+|TAX-[A-Z0-9_-]+|REF-[A-Z0-9_-]+)\\b",RegexOption.IGNORE_CASE)," ")
             .replace(Regex("\\b(?:GET_TOKEN|GET_SERVER_INFORMATION|INVOICE\\.V01(?:\\.FAST)?|INQUIRY_BY_UID)\\b",RegexOption.IGNORE_CASE)," ")
+            .replace(Regex("\\b(?:packetType|requestId|trackingId|referenceNumber|status)\\s*[:=]\\s*[A-Za-z0-9._-]+",RegexOption.IGNORE_CASE)," ")
+            .replace(Regex("\\b(?:IN_PROGRESS|PENDING|SUCCESS|FAILED|REJECTED|ACCEPTED)\\b",RegexOption.IGNORE_CASE)," ")
+            .replace(Regex("\\s*[|;]+\\s*")," ")
             .replace(Regex("\\s+")," ").trim()
         val upper=cleaned.uppercase(java.util.Locale.ROOT)
         val rawUpper=value.uppercase(java.util.Locale.ROOT)
