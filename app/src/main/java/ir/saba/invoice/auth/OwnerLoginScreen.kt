@@ -31,7 +31,7 @@ fun OwnerLoginScreen(
     fun submit() {
         if (!busy && valid) { onPasswordLogin(email.trim(), password); password = ""; visible = false }
     }
-    AuthLayout("خوش آمدید", "برای ادامه، با اطلاعات حساب کاربری خود وارد شوید.") {
+    AuthLayout("ورود به سورا", "خوش آمدید؛ برای ادامه، با اطلاعات حساب کاربری خود وارد شوید.") {
         Surface(
             shape = RoundedCornerShape(14.dp),
             color = Color(0xFFEAF5F5),
@@ -58,7 +58,7 @@ fun OwnerLoginScreen(
         )
         OutlinedTextField(
             value = password, onValueChange = { password = it.take(128) }, enabled = !busy,
-            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), label = { Text("رمز عبور") },
+            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), label = { Text("رمز عبور ثابت") },
             textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
             visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = { TextButton(onClick = { visible = !visible }, enabled = !busy) {
